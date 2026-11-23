@@ -519,6 +519,10 @@ footer{
 .vol-b{width:1.2rem;height:1.2rem;padding:0;border-radius:50%;border:1px solid #e79a58;background:#fff;color:#c2410c;font-size:.85rem;font-weight:800;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background .2s ease,transform .2s ease}
 .vol-b:hover{background:#dd6b1d;color:#fff;border-color:#c4560e}
 .vol-b:active{transform:scale(.88)}
+.vol-panel{display:none;flex:none;align-items:center;gap:.5rem}
+.vol-panel.show{display:inline-flex}
+.vol-toast{position:fixed;left:50%;bottom:3.2rem;transform:translateX(-50%) translateY(8px);background:rgba(74,36,16,.92);color:#fff;padding:.45rem 1.1rem;border-radius:2rem;font-size:.95rem;font-weight:700;z-index:50;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;white-space:nowrap}
+.vol-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .tk-wrap{flex:1;overflow:hidden;white-space:nowrap;min-width:0}
 #tk{display:inline-block;padding-left:100%;animation:tk 150s linear infinite;will-change:transform}
 @keyframes tk{to{transform:translateX(-100%)}}
@@ -528,6 +532,7 @@ footer{
 <body>
 
 <div class="bg-blobs"><i></i><i></i><i></i></div>
+<div class="vol-toast" id="volToast"></div>
 
 <audio id="bgmAudio" preload="auto" loop></audio>
 <audio id="azanAudio" preload="auto"></audio>
@@ -708,17 +713,25 @@ footer{
     <span class="eq-bars"><i></i><i></i><i></i></span>
     <span id="bgmLabel">Musik Off</span>
   </button>
-  <div class="vol-grp" title="Volume musik latar (tombol ↑ / ↓)">
-  <span>🎵 Musik</span>
-  <button class="vol-b" onclick="changeVol('music',-1)" aria-label="Kurangi volume musik">−</button>
-  <b id="volMusicVal">50%</b>
-  <button class="vol-b" onclick="changeVol('music',1)" aria-label="Naikkan volume musik">+</button>
-</div>
-<div class="vol-grp" title="Volume azan + semua panggilan (tombol + / -)">
-  <span>🕌 Azan &amp; Panggilan</span>
-  <button class="vol-b" onclick="changeVol('azan',-1)" aria-label="Kurangi volume azan dan panggilan">−</button>
-  <b id="volAzanVal">100%</b>
-  <button class="vol-b" onclick="changeVol('azan',1)" aria-label="Naikkan volume azan dan panggilan">+</button>
+  <div class="vol-panel" id="volPanel">
+  <div class="vol-grp" title="Volume musik latar (↑ / ↓)">
+    <span>🎵 Musik</span>
+    <button class="vol-b" onclick="changeVol('music',-1)">−</button>
+    <b id="volMusicVal">20%</b>
+    <button class="vol-b" onclick="changeVol('music',1)">+</button>
+  </div>
+  <div class="vol-grp" title="Volume AZAN saja (+ / -)">
+    <span>🕌 Azan</span>
+    <button class="vol-b" onclick="changeVol('azan',-1)">−</button>
+    <b id="volAzanVal">80%</b>
+    <button class="vol-b" onclick="changeVol('azan',1)">+</button>
+  </div>
+  <div class="vol-grp" title="Volume panggilan, pagi & sore ( [ / ] )">
+    <span>📢 Panggilan</span>
+    <button class="vol-b" onclick="changeVol('call',-1)">−</button>
+    <b id="volCallVal">100%</b>
+    <button class="vol-b" onclick="changeVol('call',1)">+</button>
+  </div>
 </div>
   <div class="tk-wrap"><div id="tk"></div></div>
 </footer>
@@ -752,7 +765,7 @@ const CONFIG = {
   AZAN_SOUND_ZUHUR: ['AZAN_SOUND_ZUHUR.mp3', 'azan_sound_zuhur.mp3', 'azan.mp3'],  // nama file azan Zuhur (dicoba berurutan)
   AZAN_SOUND_ASHAR: ['AZAN_SOUND_ASHAR.mp3', 'azan_sound_ashar.mp3', 'azan.mp3'],  // nama file azan Ashar (dicoba berurutan)
   AZAN_TEST_KEYS: true,          // T = tes azan Zuhur, Y = tes azan Ashar, U = tes panggil petugas Zuhur, I = tes panggil petugas Ashar, O = tes panggilan pegawai, Esc = berhenti
-  AZAN_VOLUME: 1.0,              // 0.0 - 1.0
+  AZAN_VOLUME: 0.80,              // 0.0 - 1.0
   AZAN_MAX_MIN: 10,              // Batas aman (menit) slide azan terkunci jika suara azan tidak selesai
   AZAN_NO_AUDIO_MIN: 4,          // Jika file azan tidak ada / diblokir browser: lama musik diam & slide azan tampil
   AZAN_LATE_TOL_SEC: 90,         // Jika halaman baru dibuka lewat dari ini setelah waktu azan, azan tidak diputar
@@ -760,6 +773,8 @@ const CONFIG = {
   /* --- PANGGILAN PETUGAS AZAN (audio nama: arif, ikhlas, aldo, zikri, dimas, wahyu) --- */
   PANGGIL_ENABLED: true,                 // true = panggil petugas azan & panggil pegawai setelah azan
   PANGGIL_MENIT: [5, 1],                 // dipanggil 5 menit & 1 menit sebelum azan
+  PANGGIL_ULANG: 3,                      // panggilan petugas azan diulang berapa kali (5 mnt & 1 mnt sebelum azan)
+  PANGGIL_GAP_SEC: 2,                    // jeda (detik) antar pengulangan panggilan petugas
   PANGGIL_FOLDER: '',                    // folder audio (kosong = folder yang sama dengan file HTML)
   PANGGIL_EXT: ['mp3', 'm4a', 'wav', 'ogg', 'aac', 'mp4'],  // ekstensi yang dicoba berurutan (otomatis mengingat yang berhasil)
   PANGGIL_PEGAWAI_FILE: ['panggilan pegawai', 'panggilan_pegawai'],  // audio panggilan pegawai (tanpa ekstensi)
@@ -767,6 +782,23 @@ const CONFIG = {
   PANGGIL_VOLUME: 1.0,                   // 0.0 - 1.0
   PANGGIL_LATE_TOL_SEC: 60,              // lewat dari ini dari jadwal panggilan -> panggilan dilewati
   PANGGIL_MAX_SEC: 90,                   // batas aman (detik) satu audio panggilan
+
+  /* --- PENGUMUMAN SUARA (pagi & sore), file .m4a --- */
+  PENGUMUMAN_ENABLED: true,
+  PENGUMUMAN_EXT: ['m4a', 'mp3', 'wav', 'ogg', 'aac', 'mp4'],
+  PENGUMUMAN_GAP_SEC: 1.5,        // jeda antar pengulangan (detik)
+  PENGUMUMAN_LATE_TOL_SEC: 60,    // halaman baru dibuka lewat dari ini setelah jamnya -> dilewati
+  PENGUMUMAN_EXPIRE_SEC: 300,     // bila antre, batal jika lewat dari ini
+  PENGUMUMAN_MAX_SEC: 120,        // batas aman satu kali putar
+  PENGUMUMAN: [                   // hari: 0=Minggu ... 6=Sabtu (ganti [1,2,3,4,5] bila hanya Senin-Jumat)
+    { id: 'pagi', jam: '10:00', ulang: 3, files: ['pagi', 'Pagi', 'PAGI'], hari: [0,1,2,3,4,5,6] },
+    { id: 'sore', jam: '15:30', ulang: 4, files: ['sore', 'Sore', 'SORE'], hari: [0,1,2,3,4,5,6] }
+  ],
+
+  /* --- Tombol volume --- */
+  VOLUME_UI_VISIBLE: false,       // false = disembunyikan (tekan V untuk memunculkan sebentar)
+  VOLUME_PANEL_AUTOHIDE_SEC: 10,
+  VOLUME_TOAST: true,             // notifikasi kecil saat volume diubah
 
   /* --- Performa Smart TV --- */
   FRAME_MS: 33,                  // 33 = ±30 fps (lebih ringan). Ubah ke 16 untuk 60 fps jika TV kuat.
@@ -799,7 +831,7 @@ const CONFIG = {
   VIDEO_PAUSE_MUSIC: false,      // false = musik TETAP MAIN saat video tayang
   VOLUME_STEP: 0.1,              // langkah tombol volume (0.1 = 10%)
   SCROLL_SPEED: 0.048,
-  MUSIC_VOLUME: 0.50,
+  MUSIC_VOLUME: 0.20,
   KEPALA_PHOTO: 'kepala.png',
   BPS_LOGO_FILE: 'logo-bps.png'
 };
@@ -954,23 +986,57 @@ let wasMusicPlayingBeforeVideo = false;
 /* ---- VOLUME: 1) Musik latar  2) Azan + semua panggilan (disimpan di browser) ---- */
 const clamp01 = v => Math.max(0, Math.min(1, v));
 function loadVol(key, def) { const v = lsGet(key); return (typeof v === 'number' && isFinite(v)) ? clamp01(v) : clamp01(def); }
-let volMusic = loadVol('vol_musik', CONFIG.MUSIC_VOLUME);
-let volAzan  = loadVol('vol_azan',  CONFIG.AZAN_VOLUME);
+let volMusic = loadVol('vol2_musik', CONFIG.MUSIC_VOLUME);
+let volAzan  = loadVol('vol2_azan',  CONFIG.AZAN_VOLUME);
+let volCall  = loadVol('vol2_call',  CONFIG.PANGGIL_VOLUME);
 function pauseMusicForVideo() { return !!(CONFIG.VIDEO_WITH_SOUND && CONFIG.VIDEO_PAUSE_MUSIC); }
 function applyVolumes() {
   bgm.volume = volMusic;
   azanAudio.volume = volAzan;
-  callAudio.volume = volAzan;
-  const a = $('volMusicVal'), b = $('volAzanVal');
+  callAudio.volume = volCall;
+  const a = $('volMusicVal'), b = $('volAzanVal'), c = $('volCallVal');
   if (a) a.textContent = Math.round(volMusic * 100) + '%';
   if (b) b.textContent = Math.round(volAzan * 100) + '%';
+  if (c) c.textContent = Math.round(volCall * 100) + '%';
+}
+const VOL_LABEL = { music: '🎵 Musik', azan: '🕌 Azan', call: '📢 Panggilan' };
+let volToastTimer = null;
+function showVolToast(text) {
+  if (!CONFIG.VOLUME_TOAST) return;
+  const t = $('volToast'); if (!t) return;
+  t.textContent = text; t.classList.add('on');
+  clearTimeout(volToastTimer);
+  volToastTimer = setTimeout(() => t.classList.remove('on'), 1800);
 }
 function changeVol(which, dir) {
   const step = CONFIG.VOLUME_STEP || 0.1;
-  if (which === 'music') { volMusic = clamp01(Math.round((volMusic + dir * step) * 100) / 100); lsSet('vol_musik', volMusic); }
-  else { volAzan = clamp01(Math.round((volAzan + dir * step) * 100) / 100); lsSet('vol_azan', volAzan); }
+  const nx = v => clamp01(Math.round((v + dir * step) * 100) / 100);
+  if (which === 'music') { volMusic = nx(volMusic); lsSet('vol2_musik', volMusic); }
+  else if (which === 'call') { volCall = nx(volCall); lsSet('vol2_call', volCall); }
+  else { volAzan = nx(volAzan); lsSet('vol2_azan', volAzan); }
   applyVolumes();
+  const cur = which === 'music' ? volMusic : (which === 'call' ? volCall : volAzan);
+  showVolToast((VOL_LABEL[which] || VOL_LABEL.azan) + ' · ' + Math.round(cur * 100) + '%');
 }
+function resetVolumes() {
+  volMusic = clamp01(CONFIG.MUSIC_VOLUME); volAzan = clamp01(CONFIG.AZAN_VOLUME); volCall = clamp01(CONFIG.PANGGIL_VOLUME);
+  lsSet('vol2_musik', volMusic); lsSet('vol2_azan', volAzan); lsSet('vol2_call', volCall);
+  applyVolumes();
+  showVolToast('Volume direset · Musik ' + Math.round(volMusic * 100) + '% · Azan ' + Math.round(volAzan * 100) + '%');
+}
+let volPanelTimer = null;
+function setVolPanel(show) {
+  const p = $('volPanel'); if (!p) return;
+  p.classList.toggle('show', !!show);
+  clearTimeout(volPanelTimer);
+  if (show && !CONFIG.VOLUME_UI_VISIBLE && CONFIG.VOLUME_PANEL_AUTOHIDE_SEC > 0)
+    volPanelTimer = setTimeout(() => p.classList.remove('show'), CONFIG.VOLUME_PANEL_AUTOHIDE_SEC * 1000);
+}
+function toggleVolPanel() {
+  if (CONFIG.VOLUME_UI_VISIBLE) return;
+  const p = $('volPanel'); setVolPanel(!(p && p.classList.contains('show')));
+}
+setVolPanel(CONFIG.VOLUME_UI_VISIBLE);
 applyVolumes();
 
 /* ---- Pilih lagu otomatis: Jumat = lagu Arab (khusus Jumat), hari lain = lagu biasa ---- */
@@ -1255,6 +1321,7 @@ let azanAudioState = 'idle';
 /* ---------- Variabel panggilan (petugas azan & pegawai) ---------- */
 let callBusy = false, callQueue = [], callCands = [], callIdx = 0;
 let callMusicWas = false, callTimer = null, callGoodExt = '';
+let callRepeatLeft = 0, callGapTimer = null, callGap = 1.5, callTrackExt = true, callMax = 90;
 const callDone = {};      /* panggilan terjadwal yang sudah dipicu */
 
 const ymd = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
@@ -1509,15 +1576,15 @@ function nameBases(nm) {
   if (f && !out.includes(f)) out.push(f);
   return out;
 }
-function buildCands(bases) {
-  const exts = asList(CONFIG.PANGGIL_EXT).slice();
-  if (callGoodExt) exts.sort((a, b) => (b === callGoodExt) - (a === callGoodExt));
+function buildCands(bases, extsOverride) {
+  const exts = asList(extsOverride || CONFIG.PANGGIL_EXT).slice();
+  if (!extsOverride && callGoodExt) exts.sort((a, b) => (b === callGoodExt) - (a === callGoodExt));
   const out = [];
   bases.forEach(b => exts.forEach(e => out.push(encodeURI(CONFIG.PANGGIL_FOLDER + b + '.' + e))));
   return out;
 }
 function enqueueCall(item) {
-  if (!CONFIG.PANGGIL_ENABLED) return;
+  if (!CONFIG.PANGGIL_ENABLED && !item.ann) return;
   callQueue.push(item);
   pumpCall();
 }
@@ -1531,15 +1598,19 @@ function pumpCall() {
 }
 function tryPlayCall() {
   callAudio.play().then(() => {
-    const src = callCands[callIdx] || '';
-    const e = src.split('.').pop();
+    if (!callTrackExt) return;
+    const e = (callCands[callIdx] || '').split('.').pop();
     if (e) callGoodExt = e.toLowerCase();
   }).catch(err => {
     if (!callBusy) return;
     const nm = err && err.name;
-    if (nm === 'AbortError' || nm === 'NotSupportedError') return;   /* ditangani event error */
-    finishCall(true);                                                /* diblokir browser: lewati */
+    if (nm === 'AbortError' || nm === 'NotSupportedError') return;
+    finishCall(true);
   });
+}
+function armCallTimer() {
+  clearTimeout(callTimer);
+  callTimer = setTimeout(() => { if (callBusy) finishCall(true); }, callMax * 1000);
 }
 function startCall(it) {
   callBusy = true;
@@ -1547,19 +1618,23 @@ function startCall(it) {
   if (!bgm.paused) bgm.pause();
   updateAudioUI('call');
   if (view === 5 && tvVideo) tvVideo.muted = true;
-  callCands = buildCands(it.bases);
+  callTrackExt = !it.exts;
+  callCands = buildCands(it.bases, it.exts);
   callIdx = 0;
+  callRepeatLeft = Math.max(1, it.repeat || 1);
+  callGap = (it.gap != null ? it.gap : 1.5);
+  callMax = it.max || CONFIG.PANGGIL_MAX_SEC;
   if (!callCands.length) { finishCall(true); return; }
-  callAudio.volume = volAzan;
+  callAudio.volume = volCall;
   callAudio.src = callCands[0];
   tryPlayCall();
-  clearTimeout(callTimer);
-  callTimer = setTimeout(() => { if (callBusy) finishCall(true); }, CONFIG.PANGGIL_MAX_SEC * 1000);
+  armCallTimer();
 }
 function finishCall(resume) {
   if (!callBusy) return;
   callBusy = false;
-  clearTimeout(callTimer);
+  clearTimeout(callTimer); clearTimeout(callGapTimer);
+  callRepeatLeft = 0;
   try { callAudio.pause(); } catch (e) {}
   callAudio.removeAttribute('src');
   try { callAudio.load(); } catch (e) {}
@@ -1571,7 +1646,19 @@ function finishCall(resume) {
   else if (!azanLock) updateAudioUI(bgm.paused ? 'off' : 'playing');
   setTimeout(pumpCall, 400);
 }
-callAudio.addEventListener('ended', () => { if (callBusy) finishCall(true); });
+callAudio.addEventListener('ended', () => {
+  if (!callBusy) return;
+  callRepeatLeft--;
+  if (callRepeatLeft > 0) {
+    clearTimeout(callTimer); clearTimeout(callGapTimer);
+    callGapTimer = setTimeout(() => {
+      if (!callBusy) return;
+      try { callAudio.currentTime = 0; } catch (e) {}
+      tryPlayCall();
+      armCallTimer();
+    }, Math.max(0, callGap) * 1000);
+  } else finishCall(true);
+});
 callAudio.addEventListener('error', () => {
   if (!callBusy || !callAudio.getAttribute('src')) return;
   callIdx++;
@@ -1580,6 +1667,9 @@ callAudio.addEventListener('error', () => {
 });
 
 /* Jadwalkan panggilan nama petugas: X menit sebelum azan Zuhur & Ashar */
+function petugasCallItem(nm, exp) {
+  return { bases: nameBases(nm), exp, repeat: Math.max(1, CONFIG.PANGGIL_ULANG || 1), gap: CONFIG.PANGGIL_GAP_SEC };
+}
 function checkCallAlerts(n) {
   if (!CONFIG.PANGGIL_ENABLED || !prayerOK || !prayerToday) return;
   const entry = AZAN_DATA[ymd(n)];
@@ -1594,12 +1684,40 @@ function checkCallAlerts(n) {
       if (callDone[key] || n.getTime() < trg) continue;
       callDone[key] = true;
       if (n.getTime() - trg <= CONFIG.PANGGIL_LATE_TOL_SEC * 1000 && n.getTime() < t) {
-        enqueueCall({ bases: nameBases(nm), exp: t });
+        enqueueCall(petugasCallItem(nm, t));
       }
     }
   }
 }
 
+/* ---------- PENGUMUMAN SUARA: pagi (10:00, 3x) & sore (15:30, 4x) ---------- */
+const annDone = {};
+function buildPengumumanItem(a, exp) {
+  return {
+    ann: true,
+    bases: asList(a.files && a.files.length ? a.files : a.id),
+    exts: asList(CONFIG.PENGUMUMAN_EXT),
+    repeat: Math.max(1, a.ulang || 1),
+    gap: CONFIG.PENGUMUMAN_GAP_SEC,
+    max: CONFIG.PENGUMUMAN_MAX_SEC,
+    exp
+  };
+}
+function checkPengumuman(n) {
+  if (!CONFIG.PENGUMUMAN_ENABLED) return;
+  for (const a of (CONFIG.PENGUMUMAN || [])) {
+    if (!a || !a.jam) continue;
+    if (Array.isArray(a.hari) && a.hari.length && !a.hari.includes(n.getDay())) continue;
+    const [h, m] = String(a.jam).split(':').map(Number);
+    if (!isFinite(h) || !isFinite(m)) continue;
+    const t = new Date(n.getFullYear(), n.getMonth(), n.getDate(), h, m, 0, 0).getTime();
+    const key = ymd(n) + 'ann' + a.id;
+    if (annDone[key] || n.getTime() < t) continue;
+    annDone[key] = true;
+    if (n.getTime() - t <= CONFIG.PENGUMUMAN_LATE_TOL_SEC * 1000)
+      enqueueCall(buildPengumumanItem(a, t + CONFIG.PENGUMUMAN_EXPIRE_SEC * 1000));
+  }
+}
 /* ---------- Alert otomatis saat waktu azan ---------- */
 function checkAzanAlert(n) {
   if (!CONFIG.AZAN_ALERT_ENABLED || !prayerOK || !prayerToday) return;
@@ -1665,6 +1783,7 @@ function azanTick() {
   if (!prayerToday) return;
   checkAzanAlert(n);
   checkCallAlerts(n);
+  checkPengumuman(n);
   pumpCall();
   if (view === 6) renderAzan(n);
 }
@@ -2071,6 +2190,14 @@ document.addEventListener('keydown', e => {
     changeVol('azan', 1);
   } else if (e.key === '-' || e.key === '_') {
     changeVol('azan', -1);
+  } else if (e.key === ']' || e.key === 'PageUp') {
+    e.preventDefault(); changeVol('call', 1);
+  } else if (e.key === '[' || e.key === 'PageDown') {
+    e.preventDefault(); changeVol('call', -1);
+  } else if (e.key.toLowerCase() === 'v') {
+    toggleVolPanel();
+  } else if (e.key.toLowerCase() === 'r') {
+    resetVolumes();
   } else if (e.key.toLowerCase() === 'a') {
     toggleAudio();
   } else if (e.key.toLowerCase() === 's') {
@@ -2081,10 +2208,13 @@ document.addEventListener('keydown', e => {
     /* tes panggilan nama petugas azan hari ini (U = Zuhur, I = Ashar) */
     const en = AZAN_DATA[ymd(new Date())] || {};
     const nm = en[e.key.toLowerCase() === 'u' ? 'zuhur' : 'ashar'];
-    if (nm) enqueueCall({ bases: nameBases(nm), exp: Date.now() + 300000 });
+    if (nm) enqueueCall(petugasCallItem(nm, Date.now() + 300000));
   } else if (CONFIG.AZAN_TEST_KEYS && e.key.toLowerCase() === 'o') {
     /* tes panggilan pegawai */
     enqueueCall({ bases: asList(CONFIG.PANGGIL_PEGAWAI_FILE), exp: Date.now() + 300000 });
+  } else if (CONFIG.AZAN_TEST_KEYS && (e.key.toLowerCase() === 'p' || e.key.toLowerCase() === 'l')) {
+    const a = (CONFIG.PENGUMUMAN || []).find(x => x.id === (e.key.toLowerCase() === 'p' ? 'pagi' : 'sore'));
+    if (a) enqueueCall(buildPengumumanItem(a, Date.now() + 300000));
   } else if (e.key.toLowerCase() === 'm') {
     CONFIG.FOCUS_CURRENT_MONTH = !CONFIG.FOCUS_CURRENT_MONTH;
   } else if (e.key === 'Escape') {
