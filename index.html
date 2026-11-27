@@ -16,7 +16,7 @@
   --shadow:0 6px 16px rgba(173,71,9,.12);
 }
 *{box-sizing:border-box;margin:0}
-html{font-size:1.02vw}
+html{font-size:1.02vw;font-size:min(1.02vw,1.81vh)}
 body{
   background:linear-gradient(135deg,#fdf6ee 0%,#f8e8d6 55%,#f2d9bf 100%);
   color:var(--tx);
@@ -30,7 +30,7 @@ body{
 }
 
 /* LATAR BELAKANG (STATIS & RINGAN: tanpa blur / animasi agar TV tidak berat) */
-.bg-blobs{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bg-blobs{position:fixed;top:0;right:0;bottom:0;left:0;z-index:0;pointer-events:none;overflow:hidden}
 .bg-blobs i{position:absolute;border-radius:50%}
 .bg-blobs i:nth-child(1){width:38rem;height:38rem;background:radial-gradient(circle,rgba(231,154,88,.55) 0%,rgba(231,154,88,0) 70%);top:-12rem;left:-10rem}
 .bg-blobs i:nth-child(2){width:32rem;height:32rem;background:radial-gradient(circle,rgba(239,193,151,.6) 0%,rgba(239,193,151,0) 70%);bottom:-11rem;right:-8rem}
@@ -131,7 +131,7 @@ header{
 /* MAIN */
 main{flex:1;position:relative;min-height:0;z-index:2}
 .view{
-  position:absolute;inset:0;padding:.65rem 1.2rem;
+  position:absolute;top:0;right:0;bottom:0;left:0;padding:.65rem 1.2rem;
   opacity:0;transform:translateY(14px) scale(.99);
   visibility:hidden;
   transition:opacity .7s ease, transform .7s cubic-bezier(.22,1,.36,1), visibility 0s linear .7s;
@@ -346,7 +346,7 @@ main{flex:1;position:relative;min-height:0;z-index:2}
 .p-seg.done i{width:100%;transition:none}
 .p-seg.run i{width:100%;transition:width 5s linear}
 .p-slide{
-  position:absolute;inset:0;opacity:0;transform:scale(1.04) translateX(18px);visibility:hidden;
+  position:absolute;top:0;right:0;bottom:0;left:0;opacity:0;transform:scale(1.04) translateX(18px);visibility:hidden;
   transition:opacity .9s cubic-bezier(.22,1,.36,1), transform 5s ease-out;pointer-events:none;
   background:linear-gradient(145deg,#fff 0%,#f9e6d1 100%);
 }
@@ -388,7 +388,7 @@ main{flex:1;position:relative;min-height:0;z-index:2}
 }
 .vid-rec{width:.5rem;height:.5rem;border-radius:50%;background:#c4560e;animation:pulse 1.4s infinite}
 .vid-fallback{
-  position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+  position:absolute;top:0;right:0;bottom:0;left:0;display:none;flex-direction:column;align-items:center;justify-content:center;
   text-align:center;padding:2rem;color:#7c4a2d;background:radial-gradient(circle at center,#fff 0%,#f3d7b8 100%);z-index:3;
 }
 .vid-fallback b{font-size:1.15rem;color:#ad4709;margin-bottom:.35rem}
@@ -444,7 +444,7 @@ main{flex:1;position:relative;min-height:0;z-index:2}
 @keyframes chipBlink{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 
 .az-body{position:relative;z-index:2;flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
-.az-rip{position:absolute;inset:0;pointer-events:none;z-index:0}
+.az-rip{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:0}
 .az-rip i{
   position:absolute;left:50%;top:50%;width:7rem;height:7rem;margin:-3.5rem 0 0 -3.5rem;
   border-radius:50%;border:2px solid rgba(196,86,14,.55);opacity:0;
@@ -527,6 +527,55 @@ footer{
 #tk{display:inline-block;padding-left:100%;animation:tk 150s linear infinite;will-change:transform}
 @keyframes tk{to{transform:translateX(-100%)}}
 @media(prefers-color-scheme:dark){:root{color-scheme:light}}
+
+.mx-wrap,.mx-in{flex:1;min-height:0;display:flex;flex-direction:column}
+body.idle,body.idle *{cursor:none!important}
+@media (max-width:900px),(max-height:500px){
+html{font-size:clamp(11px,3.3vw,15px);-webkit-text-size-adjust:100%}
+body{height:auto;min-height:100vh;min-height:100dvh;overflow-x:hidden}
+header{flex-wrap:wrap;padding:.5rem .8rem;gap:.4rem}
+.brand-wrap{flex:1 1 0;min-width:0}
+.brand .agency{font-size:.58rem;letter-spacing:.04em}
+.brand h1{font-size:.95rem;flex-wrap:wrap;gap:.3rem}
+.months-bar{order:3;width:100%;overflow-x:auto}
+.m-pill{flex:none}
+#clock{font-size:1.2rem}#clock small{font-size:.55rem}
+.kp{flex-wrap:wrap;gap:.5rem;padding:.4rem .8rem}
+.kp b{font-size:1rem}.kp .st{font-size:.8rem;padding:.3rem .7rem}
+.kp .nx{margin-left:0;width:100%;text-align:left;font-size:.75rem}
+main{flex:none;height:calc(100vh - 15.5rem);height:calc(100dvh - 15.5rem);min-height:24rem}
+.view{padding:.5rem .6rem;overflow-y:auto;-webkit-overflow-scrolling:touch}
+footer{position:sticky;bottom:0}
+.mx-wrap{flex:1;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:.7rem;-webkit-overflow-scrolling:touch}
+.mx-in{flex:none;min-width:54rem;display:block}
+.row{grid-template-columns:9rem repeat(var(--days,30),minmax(1.45rem,1fr))}
+.hd{position:sticky;top:0;z-index:5}
+.hd>div:first-child{position:sticky;left:0;z-index:6;background:#fff}
+.nm{position:sticky;left:0;z-index:3;font-size:.75rem;padding:0 .4rem}
+.e{font-size:.58rem}
+#sc{overflow:visible;border:0;box-shadow:none;flex:none}
+#rows{transform:none!important}
+.bottom-meta{flex-wrap:wrap;gap:.4rem;font-size:.7rem}
+#legend{gap:.7rem}
+.stat{grid-template-columns:1fr 1fr}
+.cols,.kuansing-layout,.az-grid,.info-trio{grid-template-columns:1fr;flex:none}
+.card{overflow:visible}
+.ks-hero::after{display:none}
+.pst-banner{flex-wrap:wrap}
+.info-gallery-wrap{height:auto;min-height:100%}
+#v4 .info-gallery-wrap,#v5 .info-gallery-wrap{height:100%}
+.info-gallery-head{flex-wrap:wrap;gap:.2rem}
+.info-img-box{flex:none;height:14rem}
+.photo-stage{min-height:18rem}
+.p-thumbs,.p-counter{display:none}
+.p-caption{padding:1.6rem .8rem .6rem}
+.p-caption h3{font-size:.9rem}.p-caption p{font-size:.68rem}
+.video-stage{min-height:14rem}
+.az-banner{flex-wrap:wrap}.az-bn-title{font-size:1rem}.az-bn-cd{font-size:1.6rem}
+.az-card{min-height:13rem}.az-pt{font-size:1.9rem}.az-name{font-size:2.4rem}
+.az-times{grid-template-columns:repeat(3,1fr);gap:.4rem}
+.az-foot{font-size:.65rem}
+}
 </style>
 </head>
 <body>
@@ -566,8 +615,8 @@ footer{
 <main>
   <!-- SLIDE 1: MATRIKS KEGIATAN PEGAWAI -->
   <section class="view on" id="v0">
-    <div class="row hd" id="hd"></div>
-    <div id="sc"><div id="rows"></div></div>
+    <div class="mx-wrap" id="mxWrap"><div class="mx-in"><div class="row hd" id="hd"></div>
+    <div id="sc"><div id="rows"></div></div></div></div>
     <div class="bottom-meta">
       <div id="legend"></div>
       <div id="syncStatus"><span class="dot-sync" id="syncDot"></span><span id="syncText">Data Lokal · BPS Kab. Kuantan Singingi</span></div>
@@ -961,6 +1010,8 @@ const AZAN_FALLBACK = {
 };
 
 const $ = id => document.getElementById(id);
+const mq = window.matchMedia ? window.matchMedia('(max-width:900px),(max-height:500px)') : { matches: false };
+let wasPausedLoop = false, touchT = null;
 const pad2 = n => String(n).padStart(2, '0');
 function lsGet(k){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch(e){ return null; } }
 function lsSet(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
@@ -1206,8 +1257,45 @@ let vidIdx = 0, vidCand = 0, vidActive = false, vidMissTimer = null, vidImgMode 
 const vidItem = i => CONFIG.VIDEO_LIST[i] || {};
 const vidSources = i => asList(vidItem(i).files);
 
+/* ===== PRA-UNDUH VIDEO KE MEMORI (anti-macet di jaringan lemah) ===== */
+const VIDEO_PREFETCH_MAX_MB = 80;
+const VID_BLOB = {}, VID_DONE = {};
+let vidStallTimer = null, vidPrefetching = false;
+const vidSrc = name => VID_BLOB[name] || encodeURI(name);
+async function prefetchVideos() {
+  if (vidPrefetching || !/^https?:$/.test(location.protocol) || !window.fetch || !window.URL) return;
+  vidPrefetching = true;
+  try {
+    for (const item of CONFIG.VIDEO_LIST) {
+      if (item.type === 'image') continue;
+      for (const f of asList(item.files)) {
+        if (VID_DONE[f]) break;
+        const res = await fetch(encodeURI(f));
+        if (!res.ok) continue;
+        const ct = res.headers.get('content-type') || '';
+        if (ct && ct.indexOf('video') !== 0 && ct.indexOf('octet') < 0) continue;
+        if ((+res.headers.get('content-length') || 0) > VIDEO_PREFETCH_MAX_MB * 1048576) {
+          VID_DONE[f] = 1; try { res.body.cancel(); } catch (e) {} break;
+        }
+        VID_BLOB[f] = URL.createObjectURL(await res.blob());
+        VID_DONE[f] = 1;
+        break;
+      }
+    }
+  } catch (e) {}
+  vidPrefetching = false;
+}
+window.addEventListener('load', () => setTimeout(prefetchVideos, 3000));
+setInterval(prefetchVideos, 180000);
+function armVidStall() {
+  clearTimeout(vidStallTimer);
+  vidStallTimer = setTimeout(() => { if (vidActive && !vidImgMode) nextVideo(); }, 25000);
+}
+tvVideo.addEventListener('waiting', armVidStall);
+tvVideo.addEventListener('playing', () => clearTimeout(vidStallTimer));
+
 function loadVideo(i) {
-  vidIdx = i; vidCand = 0;
+  vidIdx = i; vidCand = 0; clearTimeout(vidStallTimer);
   clearTimeout(vidMissTimer);
   const item = vidItem(i), n = CONFIG.VIDEO_LIST.length;
   vidImgMode = item.type === 'image';
@@ -1228,7 +1316,7 @@ function loadVideo(i) {
     tvVideo.style.display = 'block';
     if (CONFIG.VIDEO_WITH_SOUND && wasMusicPlayingBeforeVideo && !bgm.paused) { bgm.pause(); updateAudioUI(callBusy ? 'call' : 'off'); }
     tvVideo.muted = CONFIG.VIDEO_WITH_SOUND ? !!callBusy : true;
-    tvVideo.src = encodeURI(vidSources(i)[0]);
+    tvVideo.src = vidSrc(vidSources(i)[0]); armVidStall();
     playVideoEl();
   }
 }
@@ -1263,7 +1351,7 @@ tvVideo.addEventListener('error', () => {
   if (!vidActive || vidImgMode || !tvVideo.getAttribute('src')) return;
   const list = vidSources(vidIdx);
   vidCand++;
-  if (vidCand < list.length) { tvVideo.src = encodeURI(list[vidCand]); playVideoEl(); return; }
+  if (vidCand < list.length) { tvVideo.src = vidSrc(list[vidCand]); playVideoEl(); return; }
   showMissing(list);                              /* semua nama file gagal */
 });
 tvVideo.addEventListener('loadeddata', () => { $('vidFallback').style.display = 'none'; });
@@ -1292,6 +1380,7 @@ function startSlideVideo() {
   loadVideo(0);
 }
 function stopSlideVideo() {
+  clearTimeout(vidStallTimer);
   if (!tvVideo) return;
   vidActive = false;
   clearTimeout(vidMissTimer);
@@ -2057,7 +2146,7 @@ function showView(v) {
   if (prevView === 5 && v !== 5) stopSlideVideo();
 
   if (v === 0) {
-    scrollPos = 0; pauseTimer = 2200; $('rows').style.transform = 'translate3d(0,0,0)'; setProg(0);
+    scrollPos = 0; pauseTimer = 2200; $('rows').style.transform = 'translate3d(0,0,0)'; $('mxWrap').scrollTop = 0; setProg(0);
   } else if (v === 1) {
     buildAgenda(); holdTotal = CONFIG.AGENDA_VIEW_SEC * 1000; holdTimer = holdTotal;
   } else if (v === 2) {
@@ -2102,19 +2191,21 @@ function loop(t) {
   const el = t - lastTime;
   if (el < CONFIG.FRAME_MS) return;      /* batasi FPS agar TV tidak berat */
   const dt = Math.min(el, 100);
+  if (paused) wasPausedLoop = true;
   lastTime = t;
 
   if (!paused) {
     if (view === 0) {
-      const sc = $('sc'), rowsEl = $('rows');
-      const maxScroll = Math.max(0, rowsEl.offsetHeight - sc.clientHeight);
+      const sc = $('sc'), rowsEl = $('rows'), mw = $('mxWrap'), mob = mq.matches;
+      const maxScroll = mob ? Math.max(0, mw.scrollHeight - mw.clientHeight) : Math.max(0, rowsEl.offsetHeight - sc.clientHeight);
+      if (wasPausedLoop) { if (mob && scrollPos >= 0) scrollPos = mw.scrollTop; wasPausedLoop = false; }
       if (pauseTimer > 0) {
         pauseTimer -= dt;
         if (scrollPos === -1 && pauseTimer <= 0) { scrollPos = 0; advanceCycle(); }
       } else {
         scrollPos += dt * CONFIG.SCROLL_SPEED;
         const pos = Math.min(scrollPos, maxScroll);
-        rowsEl.style.transform = 'translate3d(0,' + (-pos).toFixed(1) + 'px,0)';
+        if (mob) mw.scrollTop = pos; else rowsEl.style.transform = 'translate3d(0,' + (-pos).toFixed(1) + 'px,0)';
         setProg(maxScroll > 0 ? (pos / maxScroll) * 100 : 100);
         if (pos >= maxScroll - 2) { pauseTimer = 1800; scrollPos = -1; }
       }
@@ -2172,7 +2263,7 @@ async function syncSpreadsheet() {
 }
 
 document.addEventListener('keydown', e => {
-  if (e.key === ' ') {
+  if (e.key === ' ' || e.key === 'Enter' || e.key === 'MediaPlayPause') {
     e.preventDefault();
     paused = !paused;
     if (view === 5 && tvVideo) paused ? tvVideo.pause() : tvVideo.play().catch(() => {});
@@ -2226,6 +2317,32 @@ document.addEventListener('keydown', e => {
     jumpToMonth(r.m);
   }
 });
+
+/* ---------- HP & SMART TV: sentuhan, geser, kursor, layar tetap menyala ---------- */
+var tX = 0, tY = 0, tOK = false, curT = null;
+document.addEventListener('touchstart', function (e) {
+  if (!mq.matches) return;
+  var tg = e.target;
+  if (tg.closest && tg.closest('header,footer')) return;
+  paused = true; clearTimeout(touchT);
+  touchT = setTimeout(function () { paused = false; }, 20000);
+  tOK = !(tg.closest && tg.closest('#mxWrap'));
+  tX = e.touches[0].clientX; tY = e.touches[0].clientY;
+}, { passive: true });
+document.addEventListener('touchend', function (e) {
+  if (!mq.matches || !tOK || azanLock) return;
+  tOK = false;
+  var dx = e.changedTouches[0].clientX - tX, dy = e.changedTouches[0].clientY - tY;
+  if (Math.abs(dx) > 70 && Math.abs(dy) < 45) showView((view + (dx < 0 ? 1 : TOTAL_VIEWS - 1)) % TOTAL_VIEWS);
+}, { passive: true });
+function showCur() {
+  document.body.classList.remove('idle'); clearTimeout(curT);
+  curT = setTimeout(function () { document.body.classList.add('idle'); }, 4000);
+}
+document.addEventListener('mousemove', showCur); showCur();
+function keepAwake() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () {}); } catch (e) {} }
+keepAwake();
+document.addEventListener('visibilitychange', function () { if (!document.hidden) keepAwake(); });
 
 /* ---------- INISIALISASI ---------- */
 buildPhotoGallery();
