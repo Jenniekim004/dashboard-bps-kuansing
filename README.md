@@ -116,7 +116,7 @@ HTML + CSS + JavaScript murni. Tanpa framework, tanpa drama. Ditambah Google She
 
 ---
 
-## <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Love%20Letter.png" width="28" /> Kesan dan Pesan
+## <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Smilies/Sparkling%20Heart.png" width="28" /> Kesan dan Pesan
 
 ### **Kesan**
 Awalnya saya kira magang itu soal mengerjakan yang ditugaskan. Ternyata di BPS Kuantan Singingi saya belajar bahwa data yang baik lahir dari ketelitian dan kedisiplinan, dari angka statistik sampai azan yang harus tepat waktu. Terima kasih kepada Bapak dan Ibu pegawai yang sabar membimbing, berbagi cerita, dan ikut menguji dashboard ini. Dashboard ini lahir dari banyak coba-coba, banyak error, dan satu kali panik karena `git push`. Alhamdulillah semuanya berakhir hijau <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Symbols/Check%20Mark%20Button.png" width="20" />.
