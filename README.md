@@ -1,25 +1,32 @@
 <div align="center">
 
-<!-- Header Gelombang Animasi Keren -->
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:005A8D,50:00A859,100:F39C12&height=210&section=header&text=Dashboard%20Matriks%20Kegiatan&fontSize=38&fontColor=ffffff&fontAlignY=38&desc=BPS%20Kabupaten%20Kuantan%20Singingi%20%C2%B7%20Bumi%20Pacu%20Jalur&descSize=17&descAlignY=58&animation=fadeIn" width="100%" />
+<!-- Latar Belakang Oranye Berkedip Terus + Model Gigi Hiu Lucu -->
+<img src="https://capsule-render.vercel.app/api?type=shark&color=0:FF512F,50:FF7B00,100:F09819&height=210&section=header&text=Dashboard%20Matriks%20Kegiatan&fontSize=36&fontColor=ffffff&fontAlignY=40&desc=BPS%20Kabupaten%20Kuantan%20Singingi%20%C2%B7%20Bumi%20Pacu%20Jalur&descSize=16&descAlignY=60&animation=twinkling" width="100%" />
 
-<!-- Teks Ketik Animasi -->
-<a href="https://dashboard-bps-kuansing.vercel.app">
-  <img src="https://readme-typing-svg.demolab.com?font=Plus+Jakarta+Sans&weight=700&size=16&duration=3000&pause=1000&color=00A859&center=true&vCenter=true&width=680&lines=Layar+TV+pintar+pemantau+aktivitas+pegawai+%F0%9F%93%8A;Pengingat+azan+Zuhur+%26+Ashar+otomatis+%F0%9F%95%8C;Anti+lupa%2C+anti+izin+sakit%2C+cuma+butuh+listrik+%26+Wi-Fi+%E2%9A%A1" alt="Typing SVG" />
-</a>
-
-<br>
+<!-- Teks Ketik Bergerak + GIF Karakter Lucu dari Cool-GIFs-For-GitHub -->
+<p align="center">
+  <img src="https://raw.githubusercontent.com/mdazfar2/Cool-GIFs-For-GitHub/main/assets/Hi.gif" width="42" />
+  <a href="https://dashboard-bps-kuansing.vercel.app">
+    <img src="https://readme-typing-svg.demolab.com?font=Plus+Jakarta+Sans&weight=700&size=16&duration=2500&pause=800&color=FF6B00&center=true&vCenter=true&width=580&lines=Layar+TV+pintar+pemantau+aktivitas+pegawai+%F0%9F%93%8A;Pengingat+azan+Zuhur+%26+Ashar+otomatis+%F0%9F%95%8C;Anti+lupa%2C+anti+izin+sakit%2C+cuma+butuh+Wi-Fi+%E2%9A%A1" alt="Typing SVG" />
+  </a>
+  <img src="https://raw.githubusercontent.com/mdazfar2/Cool-GIFs-For-GitHub/main/assets/Rocket.gif" width="42" />
+</p>
 
 <!-- Badge Estetik -->
 <a href="https://dashboard-bps-kuansing.vercel.app">
-  <img src="https://img.shields.io/badge/🌐_Lihat_Langsung-dashboard--bps--kuansing.vercel.app-00A859?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Dashboard" />
+  <img src="https://img.shields.io/badge/🌐_Lihat_Langsung-dashboard--bps--kuansing.vercel.app-FF6B00?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Dashboard" />
 </a>
 <img src="https://img.shields.io/badge/Sync-Google_Sheets_60s-0F9D58?style=for-the-badge&logo=googlesheets&logoColor=white" alt="Google Sheets" />
 <img src="https://img.shields.io/badge/Stack-HTML_%C2%B7_CSS_%C2%B7_JS-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="Tech Stack" />
 
 <br><br>
 
-> *Layar TV yang tahu siapa yang cuti, siapa yang dinas luar, dan siapa yang kebagian azan Zuhur. Tidak pernah lupa, tidak pernah izin sakit, cuma butuh listrik dan Wi-Fi.* <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/High%20Voltage.png" width="20" />
+<!-- Garis Pemisah Pelangi Bergerak -->
+<img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif" width="100%" />
+
+<br><br>
+
+> *Layar TV yang tahu siapa yang cuti, siapa yang dinas luar, dan siapa yang kebagian azan Zuhur. Tidak pernah lupa, tidak pernah izin sakit, cuma butuh listrik dan Wi-Fi.* <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/High%20Voltage.png" width="22" />
 
 </div>
 
@@ -41,6 +48,8 @@
 
 ## <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Activities/Sparkles.png" width="28" /> Fitur-Fitur yang (Semoga) Bikin Betah
 
+<img align="right" src="https://raw.githubusercontent.com/mdazfar2/Cool-GIFs-For-GitHub/main/assets/Coding.gif" width="170" />
+
 - 🔄 **Sinkron dengan Google Sheets.** Data matriks dan petugas azan diperbarui otomatis tiap 60 detik. Cukup ubah di spreadsheet, TV ikut berubah tanpa disentuh.
 - <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/Mosque.png" width="20" /> **Jadwal sholat otomatis** (metode Kemenag RI) untuk Teluk Kuantan.
 - <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Loudspeaker.png" width="20" /> **Memanggil petugas azan** 5 menit dan 1 menit sebelum azan. Panggilan pegawai diputar setelah azan selesai.
@@ -49,7 +58,7 @@
 - <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Film%20Frames.png" width="20" /> **Video diunduh lebih dulu** supaya tidak ngambek saat jaringan lemah.
 - <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Mobile%20Phone.png" width="20" /><img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Television.png" width="20" /> **Tampil di mana saja:** Smart TV, laptop, tablet, dan HP.
 
-<br>
+<br clear="right" />
 
 ## <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/File%20Folder.png" width="28" /> Struktur Folder
 
@@ -118,6 +127,8 @@ HTML + CSS + JavaScript murni. Tanpa framework, tanpa drama. Ditambah Google She
 
 ## <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Smilies/Sparkling%20Heart.png" width="28" /> Kesan dan Pesan
 
+<img align="right" src="https://user-images.githubusercontent.com/74038190/212747919-84b68444-0d81-46db-a338-7ec50e9dd4cd.gif" width="180" />
+
 ### **Kesan**
 Awalnya saya kira magang itu soal mengerjakan yang ditugaskan. Ternyata di BPS Kuantan Singingi saya belajar bahwa data yang baik lahir dari ketelitian dan kedisiplinan, dari angka statistik sampai azan yang harus tepat waktu. Terima kasih kepada Bapak dan Ibu pegawai yang sabar membimbing, berbagi cerita, dan ikut menguji dashboard ini. Dashboard ini lahir dari banyak coba-coba, banyak error, dan satu kali panik karena `git push`. Alhamdulillah semuanya berakhir hijau <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Symbols/Check%20Mark%20Button.png" width="20" />.
 
@@ -128,16 +139,27 @@ Awalnya saya kira magang itu soal mengerjakan yang ditugaskan. Ternyata di BPS K
 4. Kalau semua sudah jalan, jangan diutak-atik lagi demi "sekalian merapikan". <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Smilies/Grinning%20Face%20with%20Sweat.png" width="22" />
 5. Terakhir, rawat dashboard ini seperti merawat tanaman kantor: jangan dibiarkan tanpa data terbaru. <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Animals/Seedling.png" width="20" />
 
+<br clear="right" />
+
 ---
 
 <div align="center">
+
+<!-- Garis Pemisah Pelangi Bergerak -->
+<img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif" width="100%" />
+
+<br><br>
+
+<img src="https://raw.githubusercontent.com/mdazfar2/Cool-GIFs-For-GitHub/main/assets/Thanks.gif" width="160" />
+
+<br>
 
 Dibuat dengan <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Smilies/Beating%20Heart.png" width="20" />, kopi, dan beberapa kali <code>git push</code> yang bikin deg-degan oleh<br>
 <b>Ikhlasul Qalbi, S.T.</b> · Peserta Magang BPS Kabupaten Kuantan Singingi · 2026
 
 <br>
 
-<!-- Footer Gelombang Animasi -->
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:F39C12,50:00A859,100:005A8D&height=110&section=footer" width="100%" />
+<!-- Footer Oranye Berkedip Terus -->
+<img src="https://capsule-render.vercel.app/api?type=shark&color=0:F09819,50:FF7B00,100:FF512F&height=110&section=footer&animation=twinkling" width="100%" />
 
 </div>
