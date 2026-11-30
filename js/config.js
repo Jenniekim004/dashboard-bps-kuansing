@@ -68,7 +68,7 @@ const CONFIG = {
   FRAME_MS: 33,                  // 33 = ±30 fps (lebih ringan). Ubah ke 16 untuk 60 fps jika TV kuat.
 
   /* --- Musik latar (SELALU DIULANG / REPEAT, tidak berhenti saat lagu habis) --- */
-  MUSIC_BIASA: ['musik.mp3'],        // Senin-Kamis, Sabtu, Minggu (boleh >1 file, diputar bergantian lalu mengulang dari awal)
+  MUSIC_BIASA: ['musik.mp3', 'tabola.mp3'],        // Senin-Kamis, Sabtu, Minggu (boleh >1 file, diputar bergantian lalu mengulang dari awal)
   MUSIC_JUMAT: ['musik-jumat.mp3'],  // KHUSUS hari Jumat saja (lagu Arab), diulang terus
   MUSIC_JUMAT_FALLBACK: true,        // true = bila file musik-jumat.mp3 tidak ada, hari Jumat memakai musik.mp3 agar tidak sunyi. false = sunyi.
   MUSIC_WATCHDOG_SEC: 5,             // Cek tiap X detik: bila musik berhenti sendiri (bukan dihentikan pengguna/azan/panggilan/video), nyalakan lagi
