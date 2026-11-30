@@ -86,15 +86,15 @@ const CONFIG = {
     { label: 'VIDEO TAYANGAN UTAMA', files: ['video.mp4'] },
     { label: '5 BUDAYA ORGANISASI',          files: ['video salam.mp4', 'video-salam.mp4', 'video_salam.mp4', 'videosalam.mp4', 'video salam.webm'] },  // ±18 detik; nama file dicoba berurutan
     { label: 'PEGAWAI BERPRESTASI', type: 'image', seconds: 10,   // FOTO: tampil 10 detik (ubah angka 'seconds' bila perlu)
-      files: ['pegawai-berprestasi.png', 'pegawai berprestasi.png', 'pegawai_berprestasi.png', 'pegawai-berprestasi.jpg', 'pegawai berprestasi.jpg', 'pegawai_berprestasi.jpg', 'pegawai-berprestasi.jpeg', 'pegawai berprestasi.jpeg', 'pegawai-berprestasi.webp'] }
+      files: ['pegawai_berprestasi.jpg', 'pegawai-berprestasi.png', 'pegawai berprestasi.png', 'pegawai_berprestasi.png', 'pegawai-berprestasi.jpg', 'pegawai berprestasi.jpg', 'pegawai_berprestasi.jpg', 'pegawai-berprestasi.jpeg', 'pegawai berprestasi.jpeg', 'pegawai-berprestasi.webp'] }
   ],
   VIDEO_SAFETY_SEC: 300,         // Batas aman (detik) total slide video bila video macet / tidak selesai
   VIDEO_MISSING_SEC: 6,          // Bila file video tidak ditemukan: lama pesan ditampilkan sebelum lanjut
   VIDEO_WITH_SOUND: true,
   VIDEO_PAUSE_MUSIC: false,      // false = musik TETAP MAIN saat video tayang
-  VOLUME_STEP: 0.1,              // langkah tombol volume (0.1 = 10%)
+  VOLUME_STEP: 0.05,              // langkah tombol volume (0.1 = 10%)
   SCROLL_SPEED: 0.048,
-  MUSIC_VOLUME: 0.20,
+  MUSIC_VOLUME: 0.05,
   KEPALA_PHOTO: 'kepala.png',
   BPS_LOGO_FILE: 'logo-bps.png'
 };

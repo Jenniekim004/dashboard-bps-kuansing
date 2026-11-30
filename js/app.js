@@ -37,7 +37,7 @@ let wasMusicPlayingBeforeVideo = false;
 /* ---- VOLUME: 1) Musik latar  2) Azan + semua panggilan (disimpan di browser) ---- */
 const clamp01 = v => Math.max(0, Math.min(1, v));
 function loadVol(key, def) { const v = lsGet(key); return (typeof v === 'number' && isFinite(v)) ? clamp01(v) : clamp01(def); }
-let volMusic = loadVol('vol2_musik', CONFIG.MUSIC_VOLUME);
+let volMusic = loadVol('vol3_musik', CONFIG.MUSIC_VOLUME);
 let volAzan  = loadVol('vol2_azan',  CONFIG.AZAN_VOLUME);
 let volCall  = loadVol('vol2_call',  CONFIG.PANGGIL_VOLUME);
 function pauseMusicForVideo() { return !!(CONFIG.VIDEO_WITH_SOUND && CONFIG.VIDEO_PAUSE_MUSIC); }
@@ -62,7 +62,7 @@ function showVolToast(text) {
 function changeVol(which, dir) {
   const step = CONFIG.VOLUME_STEP || 0.1;
   const nx = v => clamp01(Math.round((v + dir * step) * 100) / 100);
-  if (which === 'music') { volMusic = nx(volMusic); lsSet('vol2_musik', volMusic); }
+  if (which === 'music') { volMusic = nx(volMusic); lsSet('vol3_musik', volMusic); }
   else if (which === 'call') { volCall = nx(volCall); lsSet('vol2_call', volCall); }
   else { volAzan = nx(volAzan); lsSet('vol2_azan', volAzan); }
   applyVolumes();
@@ -71,7 +71,7 @@ function changeVol(which, dir) {
 }
 function resetVolumes() {
   volMusic = clamp01(CONFIG.MUSIC_VOLUME); volAzan = clamp01(CONFIG.AZAN_VOLUME); volCall = clamp01(CONFIG.PANGGIL_VOLUME);
-  lsSet('vol2_musik', volMusic); lsSet('vol2_azan', volAzan); lsSet('vol2_call', volCall);
+  lsSet('vol3_musik', volMusic); lsSet('vol2_azan', volAzan); lsSet('vol2_call', volCall);
   applyVolumes();
   showVolToast('Volume direset · Musik ' + Math.round(volMusic * 100) + '% · Azan ' + Math.round(volAzan * 100) + '%');
 }
@@ -253,7 +253,7 @@ function stopPhotoLoop() {
    SLIDE 6: VIDEO
    ===================================================================== */
 const tvVideo = $('tvVideo'), vidPhoto = $('vidPhoto');
-let vidIdx = 0, vidCand = 0, vidActive = false, vidMissTimer = null, vidImgMode = false, vidImgLeft = 0;
+let vidRetry = 0, vidIdx = 0, vidCand = 0, vidActive = false, vidMissTimer = null, vidImgMode = false, vidImgLeft = 0;
 const vidItem = i => CONFIG.VIDEO_LIST[i] || {};
 const vidSources = i => asList(vidItem(i).files);
 
@@ -286,6 +286,10 @@ async function prefetchVideos() {
   vidPrefetching = false;
 }
 window.addEventListener('load', () => setTimeout(prefetchVideos, 3000));
+/* muat poster lebih dulu di latar belakang supaya tidak putih saat slide tampil */
+window.addEventListener('load', () => setTimeout(() => {
+  CONFIG.VIDEO_LIST.forEach(v => { if (v.type === 'image') new Image().src = encodeURI(asList(v.files)[0]); });
+}, 2000));
 setInterval(prefetchVideos, 180000);
 function armVidStall() {
   clearTimeout(vidStallTimer);
@@ -295,7 +299,7 @@ tvVideo.addEventListener('waiting', armVidStall);
 tvVideo.addEventListener('playing', () => clearTimeout(vidStallTimer));
 
 function loadVideo(i) {
-  vidIdx = i; vidCand = 0; clearTimeout(vidStallTimer);
+  vidIdx = i; vidCand = 0; vidRetry = 0; clearTimeout(vidStallTimer);
   clearTimeout(vidMissTimer);
   const item = vidItem(i), n = CONFIG.VIDEO_LIST.length;
   vidImgMode = item.type === 'image';
@@ -306,7 +310,7 @@ function loadVideo(i) {
     tvVideo.pause(); tvVideo.removeAttribute('src');
     try { tvVideo.load(); } catch (e) {}
     tvVideo.style.display = 'none';
-    vidPhoto.style.display = 'block';
+    vidPhoto.style.display = 'none';
     vidImgLeft = (item.seconds || 10) * 1000;
     vidPhoto.src = encodeURI(vidSources(i)[0]);
     if (CONFIG.VIDEO_WITH_SOUND && wasMusicPlayingBeforeVideo && !callBusy && !azanLock) playAudio();
@@ -349,6 +353,18 @@ function showMissing(list) {
 tvVideo.addEventListener('ended', () => { if (vidActive && !vidImgMode) nextVideo(); });
 tvVideo.addEventListener('error', () => {
   if (!vidActive || vidImgMode || !tvVideo.getAttribute('src')) return;
+  /* jaringan putus sesaat: muat ulang file yang sama (lanjut dari detik terakhir), jangan langsung menyerah */
+  if (tvVideo.error && tvVideo.error.code === 2 && vidRetry < 3) {
+    vidRetry++;
+    const idx = vidIdx, t0 = tvVideo.currentTime, again = vidSrc(vidSources(vidIdx)[vidCand]);
+    setTimeout(() => {
+      if (!vidActive || vidImgMode || vidIdx !== idx) return;
+      tvVideo.src = again;
+      tvVideo.addEventListener('loadedmetadata', () => { try { tvVideo.currentTime = t0; } catch (e) {} }, { once: true });
+      playVideoEl();
+    }, 2000);
+    return;
+  }
   const list = vidSources(vidIdx);
   vidCand++;
   if (vidCand < list.length) { tvVideo.src = vidSrc(list[vidCand]); playVideoEl(); return; }
@@ -364,6 +380,7 @@ vidPhoto.addEventListener('error', () => {
 });
 vidPhoto.addEventListener('load', () => {
   if (!vidActive || !vidImgMode) return;
+  vidPhoto.style.display = 'block';
   $('vidFallback').style.display = 'none';
   clearTimeout(vidMissTimer);
   vidImgLeft = (vidItem(vidIdx).seconds || 10) * 1000;   /* hitung durasi tayang foto sejak foto tampil */
