@@ -64,6 +64,7 @@ const CONFIG = {
   VOLUME_TOAST: true,             // notifikasi kecil saat volume diubah
 
   /* --- Performa Smart TV --- */
+  RAM_MAX_MB: 150,                // Batas total aset yang disimpan di RAM TV (MB). Turunkan bila TV terasa berat.
   FRAME_MS: 33,                  // 33 = ±30 fps (lebih ringan). Ubah ke 16 untuk 60 fps jika TV kuat.
 
   /* --- Musik latar (SELALU DIULANG / REPEAT, tidak berhenti saat lagu habis) --- */

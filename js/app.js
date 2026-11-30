@@ -12,6 +12,126 @@
 const $ = id => document.getElementById(id);
 const mq = window.matchMedia ? window.matchMedia('(max-width:900px),(max-height:500px)') : { matches: false };
 let wasPausedLoop = false, touchT = null;
+
+/* =====================================================================
+   SIMPAN SEMUA ASET KE RAM: setelah termuat, TV tidak butuh internet lagi untuk memutar
+   (foto, video, musik, azan, panggilan petugas, panggilan pegawai, pengumuman)
+   ===================================================================== */
+const RAM = {}, RAM_MISS = {};
+let ramBytes = 0, ramBusy = false, ramFail = 0, ramSig = '';
+const rk = u => { try { return decodeURI(u); } catch (e) { return u; } };
+const ram = u => RAM[rk(u)] || u;
+async function ramGet(path) {
+  const k = rk(path);
+  if (RAM[k]) return true;
+  if (RAM_MISS[k] || ramBytes > (CONFIG.RAM_MAX_MB || 150) * 1048576) return false;
+  try {
+    const res = await fetch(encodeURI(k));
+    if (!res.ok) { if (res.status === 404) RAM_MISS[k] = 1; return false; }
+    if (/text\/html/i.test(res.headers.get('content-type') || '')) { RAM_MISS[k] = 1; return false; }
+    const b = await res.blob();
+    RAM[k] = URL.createObjectURL(b);
+    ramBytes += b.size;
+    return true;
+  } catch (e) { ramFail++; return false; }
+}
+function ramNewer(c) {
+  const p = c.list[c.idx], u = p && RAM[rk(p)];
+  return !!u && azanAudio.getAttribute('src') !== u;
+}
+/* daftar aset berurutan menurut prioritas: [nama, [alternatif file]] (berhenti di alternatif pertama yang ada) */
+function ramPlan() {
+  const P = [], add = (label, alts) => P.push([label, alts.filter(Boolean)]);
+  add('azan Zuhur', asList(CONFIG.AZAN_SOUND_ZUHUR));
+  add('azan Ashar', asList(CONFIG.AZAN_SOUND_ASHAR));
+  const names = {};
+  Object.keys(AZAN_DATA).forEach(d => ['zuhur', 'ashar'].forEach(k => {
+    const nm = AZAN_DATA[d] && AZAN_DATA[d][k];
+    if (nm) names[String(nm).trim().toLowerCase()] = String(nm).trim();
+  }));
+  Object.keys(names).forEach(k => add('suara ' + names[k], buildCands(nameBases(names[k]))));
+  add('panggilan pegawai', buildCands(asList(CONFIG.PANGGIL_PEGAWAI_FILE)));
+  (CONFIG.PENGUMUMAN || []).forEach(a => add('pengumuman ' + a.id,
+    buildCands(asList(a.files && a.files.length ? a.files : a.id), asList(CONFIG.PENGUMUMAN_EXT), CONFIG.PENGUMUMAN_FOLDER)));
+  todayTracks().forEach(f => add('', [f]));
+  document.querySelectorAll('img[src]').forEach(im => {
+    const s = im.getAttribute('src');
+    if (s && s.indexOf('assets/') === 0) add('', [s]);
+  });
+  add('', [CONFIG.KEPALA_PHOTO]); add('', [CONFIG.BPS_LOGO_FILE]);
+  CONFIG.VIDEO_LIST.forEach(v => add('', asList(v.files)));
+  asList(CONFIG.MUSIC_BIASA).concat(asList(CONFIG.MUSIC_JUMAT)).forEach(f => add('', [f]));
+  return P;
+}
+function ramSwapImages() {
+  document.querySelectorAll('img[src]').forEach(im => {
+    const s = im.getAttribute('src'), u = s && RAM[rk(s)];
+    if (u && s !== u) im.src = u;
+  });
+}
+/* musik yang sedang berjalan dipindah ke versi RAM tanpa terputus */
+function ramSwapMusic() {
+  const cur = bgm.getAttribute('src'), u = trackList[trackIdx] && RAM[rk(trackList[trackIdx])];
+  if (!cur || !u || cur === u) return;
+  const t = bgm.currentTime, was = !bgm.paused;
+  bgm.src = u;
+  bgm.addEventListener('loadedmetadata', () => {
+    try { bgm.currentTime = t; } catch (e) {}
+    if (was) bgm.play().catch(() => {});
+  }, { once: true });
+}
+function ramToast(txt) {
+  const t = $('volToast'); if (!t) return;
+  t.textContent = txt; t.classList.add('on');
+  clearTimeout(volToastTimer);
+  volToastTimer = setTimeout(() => t.classList.remove('on'), 7000);
+}
+async function ramRun() {
+  if (ramBusy || !window.fetch || !window.URL || !/^https?:$/.test(location.protocol)) return;
+  ramBusy = true; ramFail = 0;
+  const plan = ramPlan();
+  try {
+    for (const item of plan) {
+      for (const p of item[1]) {
+        if (RAM[rk(p)]) break;
+        if (await ramGet(p)) break;
+        if (ramFail) throw new Error('net');
+      }
+    }
+  } catch (e) {}
+  ramBusy = false;
+  ramSwapImages(); ramSwapMusic();
+  if (ramFail) return;                                   /* internet putus: diulang otomatis */
+  const miss = plan.filter(x => x[0] && !x[1].some(p => RAM[rk(p)])).map(x => x[0]);
+  const sig = Math.round(ramBytes / 1048576) + '|' + miss.join(',');
+  if (sig === ramSig) return;
+  ramSig = sig;
+  ramToast(miss.length ? '⚠️ File audio belum ada: ' + miss.join(', ')
+                       : '✅ Semua aset tersimpan di RAM · ' + Math.round(ramBytes / 1048576) + ' MB');
+}
+/* jadwal sholat 1 bulan penuh disimpan di TV, jadi azan & panggilan tetap tepat waktu walau internet mati */
+async function prayerMonthPrefetch() {
+  if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
+  const now = new Date();
+  for (let add = 0; add < 2; add++) {
+    const d = new Date(now.getFullYear(), now.getMonth() + add, 1);
+    const key = 'prayer_cal_' + d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+    if (lsGet(key)) continue;
+    try {
+      const res = await fetch('https://api.aladhan.com/v1/calendar/' + d.getFullYear() + '/' + (d.getMonth() + 1) +
+        '?latitude=' + CONFIG.LAT + '&longitude=' + CONFIG.LON + '&method=' + CONFIG.PRAYER_METHOD + '&timezonestring=Asia/Jakarta');
+      const j = await res.json(), c = s => String(s).slice(0, 5);
+      j.data.forEach(x => {
+        const g = String(x.date.gregorian.date).split('-'), t = x.timings;
+        lsSet('prayer_' + g[2] + '-' + g[1] + '-' + g[0], { subuh: c(t.Fajr), zuhur: c(t.Dhuhr), ashar: c(t.Asr), maghrib: c(t.Maghrib), isya: c(t.Isha) });
+      });
+      lsSet(key, 1);
+    } catch (e) {}
+  }
+}
+window.addEventListener('load', () => { setTimeout(ramRun, 1500); setTimeout(prayerMonthPrefetch, 4000); });
+setInterval(ramRun, 120000);
+setInterval(prayerMonthPrefetch, 6 * 3600 * 1000);
 const pad2 = n => String(n).padStart(2, '0');
 function lsGet(k){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch(e){ return null; } }
 function lsSet(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
@@ -111,7 +231,7 @@ function applyMusicForToday() {
   fridayFallback = false;
   bgm.loop = trackList.length === 1;          /* 1 lagu = loop terus; >1 lagu = bergantian lalu kembali ke lagu pertama */
   if (!trackList.length) { bgm.pause(); bgm.removeAttribute('src'); updateAudioUI('off'); return; }
-  bgm.src = trackList[0];
+  bgm.src = ram(trackList[0]);
   if (wasPlaying) playAudio();
 }
 
@@ -144,7 +264,7 @@ bgm.addEventListener('error', () => {
     fridayFallback = true; trackIsFriday = false;
     trackList = asList(CONFIG.MUSIC_BIASA); trackIdx = 0;
     bgm.loop = trackList.length === 1;
-    bgm.src = trackList[0];
+    bgm.src = ram(trackList[0]);
     if (musicIntent) playAudio();
     return;
   }
@@ -154,7 +274,7 @@ bgm.addEventListener('error', () => {
 bgm.addEventListener('ended', () => {
   if (trackList.length > 1) {
     trackIdx = (trackIdx + 1) % trackList.length;
-    bgm.src = trackList[trackIdx];
+    bgm.src = ram(trackList[trackIdx]);
   } else {
     try { bgm.currentTime = 0; } catch (e) {}
   }
@@ -202,7 +322,7 @@ function buildPhotoGallery() {
   bars.innerHTML = PHOTO_SLIDES.map(() => '<div class="p-seg"><i></i></div>').join('');
   wrap.innerHTML = PHOTO_SLIDES.map((item, i) => `
     <div class="p-slide ${i === 0 ? 'active' : ''}" id="pslide-${i}">
-      <img class="p-main-img" decoding="async" src="${item.src}" alt="${item.title}" onerror="if(!this.dataset.altExt){this.dataset.altExt='1';this.src=this.src.replace(/\\.png$/i,'.jpg');}">
+      <img class="p-main-img" decoding="async" src="${ram(item.src)}" alt="${item.title}" onerror="if(!this.dataset.altExt){this.dataset.altExt='1';this.src=this.src.replace(/\\.png$/i,'.jpg');}">
       <div class="p-caption">
         <div><h3>${item.title}</h3><p>${item.desc}</p></div>
         <div class="p-counter">SLIDE ${i + 1} / ${PHOTO_SLIDES.length}</div>
@@ -210,7 +330,7 @@ function buildPhotoGallery() {
     </div>`).join('');
   thumbs.innerHTML = PHOTO_SLIDES.map((item, i) => `
     <div class="p-thumb ${i === 0 ? 'active' : ''}" onclick="showPhotoSlide(${i}, true)" title="Poster ${i + 1}">
-      <img decoding="async" src="${item.src}" alt="Thumb ${i + 1}" onerror="if(!this.dataset.altExt){this.dataset.altExt='1';this.src=this.src.replace(/\\.png$/i,'.jpg');}">
+      <img decoding="async" src="${ram(item.src)}" alt="Thumb ${i + 1}" onerror="if(!this.dataset.altExt){this.dataset.altExt='1';this.src=this.src.replace(/\\.png$/i,'.jpg');}">
     </div>`).join('');
 }
 
@@ -261,8 +381,9 @@ const vidSources = i => asList(vidItem(i).files);
 const VIDEO_PREFETCH_MAX_MB = 80;
 const VID_BLOB = {}, VID_DONE = {};
 let vidStallTimer = null, vidPrefetching = false;
-const vidSrc = name => VID_BLOB[name] || encodeURI(name);
+const vidSrc = name => ram(encodeURI(name));
 async function prefetchVideos() {
+  return;   /* digantikan ramRun */
   if (vidPrefetching || !/^https?:$/.test(location.protocol) || !window.fetch || !window.URL) return;
   vidPrefetching = true;
   try {
@@ -312,7 +433,7 @@ function loadVideo(i) {
     tvVideo.style.display = 'none';
     vidPhoto.style.display = 'none';
     vidImgLeft = (item.seconds || 10) * 1000;
-    vidPhoto.src = encodeURI(vidSources(i)[0]);
+    vidPhoto.src = ram(encodeURI(vidSources(i)[0]));
     if (CONFIG.VIDEO_WITH_SOUND && wasMusicPlayingBeforeVideo && !callBusy && !azanLock) playAudio();
   } else {
     /* ITEM VIDEO: foto disembunyikan, musik latar dijeda agar suara video terdengar */
@@ -375,7 +496,7 @@ vidPhoto.addEventListener('error', () => {
   if (!vidActive || !vidImgMode || !vidPhoto.getAttribute('src')) return;
   const list = vidSources(vidIdx);
   vidCand++;
-  if (vidCand < list.length) { vidPhoto.src = encodeURI(list[vidCand]); return; }
+  if (vidCand < list.length) { vidPhoto.src = ram(encodeURI(list[vidCand])); return; }
   showMissing(list);
 });
 vidPhoto.addEventListener('load', () => {
@@ -614,11 +735,11 @@ function azanSoundText() {
 }
 /* Pasang sumber suara; bila nama file pertama tidak ada, otomatis dicoba nama berikutnya */
 function setAzanSource(p) {
-  if (azanCand.p === p && azanCand.ok) return true;
+  if (azanCand.p === p && azanCand.ok && !ramNewer(azanCand)) return true;
   const list = azanSoundList(p);
   azanCand = { p, list, idx: 0, ok: false };
   if (!list.length) return false;
-  azanAudio.src = list[0];
+  azanAudio.src = ram(list[0]);
   return true;
 }
 function tryPlayAzan() {
@@ -637,7 +758,7 @@ azanAudio.addEventListener('loadeddata', () => {
 azanAudio.addEventListener('error', () => {
   if (azanCand.idx + 1 < azanCand.list.length) {       /* coba nama file cadangan */
     azanCand.idx++;
-    azanAudio.src = azanCand.list[azanCand.idx];
+    azanAudio.src = ram(azanCand.list[azanCand.idx]);
     if (azanLock) tryPlayAzan();
     return;
   }
@@ -732,7 +853,7 @@ function startCall(it) {
   callMax = it.max || CONFIG.PANGGIL_MAX_SEC;
   if (!callCands.length) { finishCall(true); return; }
   callAudio.volume = volCall;
-  callAudio.src = callCands[0];
+  callAudio.src = ram(callCands[0]);
   tryPlayCall();
   armCallTimer();
 }
@@ -768,7 +889,7 @@ callAudio.addEventListener('ended', () => {
 callAudio.addEventListener('error', () => {
   if (!callBusy || !callAudio.getAttribute('src')) return;
   callIdx++;
-  if (callIdx < callCands.length) { callAudio.src = callCands[callIdx]; tryPlayCall(); }
+  if (callIdx < callCands.length) { callAudio.src = ram(callCands[callIdx]); tryPlayCall(); }
   else finishCall(true);                       /* file tidak ditemukan: lewati diam-diam */
 });
 
@@ -1063,7 +1184,7 @@ function updateTicker() {
 const KEPALA_LABEL = { CT: 'Cuti (CT)', WFH: 'WFH' };
 function renderAvatar(nm) {
   if (CONFIG.KEPALA_PHOTO) {
-    return `<div class="av"><img decoding="async" src="${CONFIG.KEPALA_PHOTO}" alt="${nm}" onerror="if(!this.dataset.triedJpg){this.dataset.triedJpg='1';this.src='assets/images/kepala.jpg';}else{this.parentElement.textContent='${nm[0]}';}"></div>`;
+    return `<div class="av"><img decoding="async" src="${ram(CONFIG.KEPALA_PHOTO)}" alt="${nm}" onerror="if(!this.dataset.triedJpg){this.dataset.triedJpg='1';this.src='assets/images/kepala.jpg';}else{this.parentElement.textContent='${nm[0]}';}"></div>`;
   }
   return `<div class="av">${nm[0]}</div>`;
 }
