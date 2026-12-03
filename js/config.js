@@ -71,10 +71,10 @@ const CONFIG = {
   ],
 
   /* --- 7. MUSIK LATAR & KONTROL VOLUME --- */
-  MUSIC_BIASA: ['musik.mp3', 'tabola.mp3'],
+  MUSIC_BIASA: ['all-the-stars-128-ytshorts.savetube.me.mp3', 'back-to-friends-sombr-lyrics-128-ytshorts.savetube.me.mp3', 'beautiful-128-ytshorts.savetube.me.mp3', 'birds-of-a-feather-128-ytshorts.savetube.me.mp3', 'blackpink.mp3', 'bruno-mars-risk-it-all-128-ytshorts.savetube.me.mp3', 'david.mp3', 'despacito.mp3', 'die-on-this-hill-128-ytshorts.savetube.me.mp3', 'die-with-a-smile-lyrics-lady-gaga-bruno-mars-128-ytshorts.savetube.me.mp3', 'djo-end-of-beginning-lyrics-128-ytshorts.savetube.me.mp3', 'gabriela-128-ytshorts.savetube.me.mp3', 'hongkong.mp3', 'jeni.mp3', 'lisa.mp3', 'mangu.mp3', 'negoro.mp3', 'niki-oceans-engines-official-lyric-video-128-ytshorts.savetube.me.mp3', 'raim.mp3', 'ravyn-lenae-love-me-not-128-ytshorts.savetube.me.mp3', 'sagita.mp3', 'sedia aku.mp3', 'tabola.mp3', 'tame.mp3', 'tehh.mp3', 'the-weeknd-ariana-grande-die-for-you-remix-lyric-video-128-ytshorts.savetube.me.mp3', 'tulus.mp3', 'twint.mp3', 'you-ll-be-in-my-heart-128-ytshorts.savetube.me.mp3'],
   MUSIC_JUMAT: ['musik-jumat.mp3'],
   MUSIC_JUMAT_FALLBACK: true,
-  MUSIC_HARI: { 4: ['ari.mp4', 'blackpink.mp3', 'david.mp3', 'jeni.mp3', 'lisa.mp3', 'rihana.mp4', 'hongkong.mp3'] },   // lagu khusus per hari (0=Minggu ... 4=Kamis ... 6=Sabtu). Hari yang tidak tertulis memakai MUSIC_BIASA / MUSIC_JUMAT.
+  MUSIC_HARI: {},   // lagu khusus per hari (0=Minggu ... 4=Kamis ... 6=Sabtu). Hari yang tidak tertulis memakai MUSIC_BIASA / MUSIC_JUMAT.
   MUSIC_VOLUME_HARI: { 4: 0.10 },   // volume musik latar khusus per hari. Hari lain memakai MUSIC_VOLUME.
   MUSIC_WATCHDOG_SEC: 5,
   MUSIC_VOLUME: 0.05,
