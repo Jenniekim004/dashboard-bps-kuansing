@@ -61,6 +61,7 @@ function ramPlan() {
   add('', [CONFIG.KEPALA_PHOTO]); add('', [CONFIG.BPS_LOGO_FILE]);
   CONFIG.VIDEO_LIST.forEach(v => add('', asList(v.files)));
   asList(CONFIG.MUSIC_BIASA).concat(asList(CONFIG.MUSIC_JUMAT)).forEach(f => add('', [f]));
+  Object.keys(CONFIG.MUSIC_HARI || {}).forEach(k => asList(CONFIG.MUSIC_HARI[k]).forEach(f => add('', [f])));
   return P;
 }
 function ramSwapImages() {
@@ -190,7 +191,7 @@ function changeVol(which, dir) {
   showVolToast((VOL_LABEL[which] || VOL_LABEL.azan) + ' · ' + Math.round(cur * 100) + '%');
 }
 function resetVolumes() {
-  volMusic = clamp01(CONFIG.MUSIC_VOLUME); volAzan = clamp01(CONFIG.AZAN_VOLUME); volCall = clamp01(CONFIG.PANGGIL_VOLUME);
+  volMusic = musicDefaultVol(); volAzan = clamp01(CONFIG.AZAN_VOLUME); volCall = clamp01(CONFIG.PANGGIL_VOLUME);
   lsSet('vol3_musik', volMusic); lsSet('vol2_azan', volAzan); lsSet('vol2_call', volCall);
   applyVolumes();
   showVolToast('Volume direset · Musik ' + Math.round(volMusic * 100) + '% · Azan ' + Math.round(volAzan * 100) + '%');
@@ -215,8 +216,16 @@ let musicDay = '', trackList = [], trackIdx = 0;
 let trackIsFriday = false, fridayFallback = false, musicIntent = false;
 let lastWatchdog = 0;
 const asList = l => (Array.isArray(l) ? l : [l]).filter(Boolean);
+let musicErrs = 0;
+bgm.addEventListener('playing', () => { musicErrs = 0; });
+/* volume musik latar per hari: MUSIC_VOLUME_HARI di config.js (hari lain memakai MUSIC_VOLUME) */
+function musicDefaultVol(d) {
+  const v = (CONFIG.MUSIC_VOLUME_HARI || {})[(d || new Date()).getDay()];
+  return clamp01(typeof v === 'number' ? v : CONFIG.MUSIC_VOLUME);
+}
 function todayTracks(d) {
-  return asList((d || new Date()).getDay() === 5 ? CONFIG.MUSIC_JUMAT : CONFIG.MUSIC_BIASA);
+  const dd = (d || new Date()).getDay(), khusus = CONFIG.MUSIC_HARI && CONFIG.MUSIC_HARI[dd];
+  return asList(khusus && khusus.length ? khusus : (dd === 5 ? CONFIG.MUSIC_JUMAT : CONFIG.MUSIC_BIASA));
 }
 function trackName() { return String(trackList[trackIdx] || 'musik').split('/').pop(); }
 function applyMusicForToday() {
@@ -226,6 +235,7 @@ function applyMusicForToday() {
   const wasPlaying = !bgm.paused || musicIntent;
   musicDay = k;
   trackList = todayTracks(now);
+  volMusic = musicDefaultVol(now); applyVolumes();
   trackIdx = 0;
   trackIsFriday = now.getDay() === 5;
   fridayFallback = false;
@@ -258,6 +268,12 @@ function toggleAudio() {
   if (bgm.paused) playAudio(); else { musicIntent = false; bgm.pause(); updateAudioUI('off'); }
 }
 bgm.addEventListener('error', () => {
+  /* lagu rusak / tidak bisa diputar: lompat ke lagu berikutnya, jangan berhenti */
+  if (bgm.getAttribute('src') && trackList.length > 1 && ++musicErrs < trackList.length) {
+    trackIdx = (trackIdx + 1) % trackList.length; bgm.src = ram(trackList[trackIdx]);
+    if (musicIntent) playAudio();
+    return;
+  }
   if (!bgm.getAttribute('src')) return;
   /* file lagu Jumat belum ada -> (opsional) pakai lagu biasa agar hari Jumat tidak sunyi */
   if (trackIsFriday && !fridayFallback && CONFIG.MUSIC_JUMAT_FALLBACK && asList(CONFIG.MUSIC_BIASA).length) {

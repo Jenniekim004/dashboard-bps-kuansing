@@ -74,6 +74,8 @@ const CONFIG = {
   MUSIC_BIASA: ['musik.mp3', 'tabola.mp3'],
   MUSIC_JUMAT: ['musik-jumat.mp3'],
   MUSIC_JUMAT_FALLBACK: true,
+  MUSIC_HARI: { 4: ['ari.mp4', 'blackpink.mp3', 'david.mp3', 'lisa.mp3', 'rihana.mp4'] },   // lagu khusus per hari (0=Minggu ... 4=Kamis ... 6=Sabtu). Hari yang tidak tertulis memakai MUSIC_BIASA / MUSIC_JUMAT.
+  MUSIC_VOLUME_HARI: { 4: 0.10 },   // volume musik latar khusus per hari. Hari lain memakai MUSIC_VOLUME.
   MUSIC_WATCHDOG_SEC: 5,
   MUSIC_VOLUME: 0.05,
   VOLUME_STEP: 0.05,
@@ -157,6 +159,7 @@ const ASET = {
   var pre = function (dir) { return function (f) { return dir + f; }; };
   CONFIG.MUSIC_BIASA = CONFIG.MUSIC_BIASA.map(pre(ASET.musik));
   CONFIG.MUSIC_JUMAT = CONFIG.MUSIC_JUMAT.map(pre(ASET.musik));
+  Object.keys(CONFIG.MUSIC_HARI || {}).forEach(function (k) { CONFIG.MUSIC_HARI[k] = CONFIG.MUSIC_HARI[k].map(pre(ASET.musik)); });
   CONFIG.AZAN_SOUND_ZUHUR = CONFIG.AZAN_SOUND_ZUHUR.map(pre(ASET.azan));
   CONFIG.AZAN_SOUND_ASHAR = CONFIG.AZAN_SOUND_ASHAR.map(pre(ASET.azan));
   CONFIG.VIDEO_LIST.forEach(function (v) {
