@@ -570,3 +570,204 @@ footer{position:sticky;bottom:0}
 .az-times{grid-template-columns:repeat(3,1fr);gap:.4rem}
 .az-foot{font-size:.65rem}
 }
+
+/* === LIQUID GLASS ORANYE START === */
+/* Gaya Liquid Glass Oranye — ringan untuk Smart TV (tanpa backdrop-filter blur berat) */
+body {
+  background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 45%, #fed7aa 100%) !important;
+}
+
+/* Header kaca oranye mengilap */
+header {
+  background: linear-gradient(180deg, rgba(249,115,22,0.92) 0%, rgba(234,88,12,0.88) 55%, rgba(194,65,12,0.94) 100%) !important;
+  border-bottom: 1px solid rgba(255,255,255,0.45) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 8px 24px rgba(194,65,12,0.22) !important;
+}
+.bps-badge {
+  background: linear-gradient(145deg, rgba(255,255,255,0.95), rgba(255,247,237,0.78)) !important;
+  border: 1px solid rgba(255,255,255,0.9) !important;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,0.95), 0 4px 12px rgba(154,52,18,0.18) !important;
+}
+.m-pill {
+  background: linear-gradient(180deg, rgba(255,255,255,0.24), rgba(255,255,255,0.10)) !important;
+  border: 1px solid rgba(255,255,255,0.38) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.4) !important;
+}
+.m-pill.active {
+  background: linear-gradient(180deg, #ffffff 0%, #fff7ed 100%) !important;
+  border-color: rgba(255,255,255,0.95) !important;
+  box-shadow: inset 0 1px 0 #ffffff, 0 4px 12px rgba(154,52,18,0.25) !important;
+}
+
+/* Panel kaca utama (Kepala, Matriks, Kartu Agenda, Profil, Infografis, Azan) */
+.kp, .mx-wrap, .card, .stat > div, .ks-hero, .ks-box, .info-card, .photo-stage, .video-stage, .az-card, .az-t {
+  background: linear-gradient(160deg, rgba(255,255,255,0.88) 0%, rgba(255,247,237,0.74) 100%) !important;
+  border: 1px solid rgba(255,255,255,0.92) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(234,88,12,0.08), 0 8px 24px rgba(194,65,12,0.10) !important;
+}
+.ks-m {
+  background: linear-gradient(160deg, rgba(255,255,255,0.92), rgba(255,237,213,0.65)) !important;
+  border: 1px solid rgba(255,255,255,0.9) !important;
+  box-shadow: inset 0 1px 0 #ffffff, 0 4px 12px rgba(234,88,12,0.08) !important;
+}
+.pst-banner, .az-banner {
+  background: linear-gradient(135deg, rgba(249,115,22,0.92) 0%, rgba(234,88,12,0.88) 100%) !important;
+  border: 1px solid rgba(255,255,255,0.45) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 8px 20px rgba(194,65,12,0.20) !important;
+}
+
+/* Footer, status sinkron, dan panel volume */
+footer {
+  background: linear-gradient(180deg, rgba(255,255,255,0.86) 0%, rgba(255,247,237,0.92) 100%) !important;
+  border-top: 1px solid rgba(255,255,255,0.95) !important;
+  box-shadow: inset 0 1px 0 #ffffff, 0 -4px 16px rgba(194,65,12,0.08) !important;
+}
+#syncStatus, .vol-panel {
+  background: linear-gradient(180deg, rgba(255,255,255,0.92), rgba(255,247,237,0.80)) !important;
+  border: 1px solid rgba(255,255,255,0.95) !important;
+  box-shadow: inset 0 1px 0 #ffffff, 0 2px 8px rgba(194,65,12,0.08) !important;
+}
+.bgm-btn {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 4px 12px rgba(234,88,12,0.22) !important;
+}
+/* === LIQUID GLASS ORANYE END === */
+
+/* === BORDER FOTO PREMIUM START === */
+/* 1. Logo BPS: bingkai kaca ganda putih-oranye yang bersih & tegas */
+.bps-badge {
+  border-radius: 14px !important;
+  padding: 5px !important;
+  background: linear-gradient(145deg, #ffffff 0%, #fff7ed 100%) !important;
+  border: 2px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 0 0 2px rgba(251, 146, 60, 0.45), 0 6px 14px rgba(154, 52, 18, 0.22) !important;
+  overflow: hidden !important;
+}
+.bps-badge img,
+.bps-badge svg {
+  border-radius: 8px !important;
+  display: block;
+}
+
+/* 2. Foto Kepala BPS: bingkai cincin ganda (putih + oranye) */
+.kp .av {
+  border-radius: 50% !important;
+  padding: 2px !important;
+  background: linear-gradient(135deg, #f97316, #fb923c, #fdba74) !important;
+  border: 2px solid #ffffff !important;
+  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.24), inset 0 1px 2px rgba(255, 255, 255, 0.8) !important;
+  overflow: hidden !important;
+}
+.kp .av img {
+  border-radius: 50% !important;
+  border: 2px solid #ffffff !important;
+  object-fit: cover !important;
+}
+
+/* 3. Slide Infografis: bingkai kartu kaca dengan garis tepi rapi */
+.info-card {
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 0 0 1px rgba(234, 88, 12, 0.14), 0 8px 20px rgba(194, 65, 12, 0.10) !important;
+}
+.info-img-box {
+  padding: 8px !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 237, 213, 0.45)) !important;
+}
+.info-img-box img {
+  border-radius: 10px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 4px 12px rgba(154, 52, 18, 0.12) !important;
+}
+
+/* 4. Slide Galeri Poster Penghargaan & Thumbnail */
+.photo-stage {
+  border-radius: 18px !important;
+  border: 2px solid rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 0 0 1px rgba(234, 88, 12, 0.16), 0 10px 24px rgba(194, 65, 12, 0.12) !important;
+  overflow: hidden !important;
+}
+.p-main-img {
+  border-radius: 12px !important;
+  border: 2px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16) !important;
+}
+.p-thumb {
+  border-radius: 10px !important;
+  border: 2px solid rgba(255, 255, 255, 0.75) !important;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18) !important;
+  overflow: hidden !important;
+}
+.p-thumb.active {
+  border-color: #f97316 !important;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.95), 0 4px 12px rgba(234, 88, 12, 0.45) !important;
+}
+
+/* 5. Slide Video & Foto Pegawai Berprestasi */
+.video-stage {
+  border-radius: 18px !important;
+  border: 2px solid rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 0 0 1px rgba(234, 88, 12, 0.16), 0 10px 24px rgba(194, 65, 12, 0.12) !important;
+  overflow: hidden !important;
+}
+.vid-photo {
+  border-radius: 12px !important;
+  border: 2px solid rgba(255, 255, 255, 0.88) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18) !important;
+}
+/* === BORDER FOTO PREMIUM END === */
+
+/* === ANIMASI HEADER MELAYANG START === */
+/* Animasi melayang ringan (GPU translate3d, aman untuk Smart TV 24 jam) */
+@keyframes bpsFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50%      { transform: translate3d(0, -3.5px, 0) rotate(1.5deg); }
+}
+
+@keyframes bpsKilau {
+  0%, 65%  { transform: translate3d(-160%, 0, 0) skewX(-22deg); opacity: 0; }
+  75%      { opacity: 0.7; }
+  100%     { transform: translate3d(220%, 0, 0) skewX(-22deg); opacity: 0; }
+}
+
+@keyframes brandFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50%      { transform: translate3d(0, -2px, 0); }
+}
+
+@keyframes bulanGlow {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.82; }
+}
+
+/* 1. Logo BPS melayang lembut + kilau cahaya melintas tiap 6 detik */
+.bps-badge {
+  position: relative !important;
+  animation: bpsFloat 4.2s ease-in-out infinite !important;
+  will-change: transform;
+}
+.bps-badge::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.65) 50%, rgba(255,255,255,0) 100%);
+  pointer-events: none;
+  animation: bpsKilau 6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* 2. Blok teks judul melayang halus (berlawanan ritme sedikit dengan logo) */
+.brand {
+  animation: brandFloat 5s ease-in-out -1.5s infinite !important;
+  will-change: transform;
+}
+
+/* 3. Teks bulan (DESEMBER 2026) berkedip lembut */
+#monthTitle {
+  display: inline-block;
+  animation: bulanGlow 3.6s ease-in-out infinite !important;
+}
+/* === ANIMASI HEADER MELAYANG END === */
