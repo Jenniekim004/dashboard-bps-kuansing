@@ -223,6 +223,14 @@ function musicDefaultVol(d) {
   const v = (CONFIG.MUSIC_VOLUME_HARI || {})[(d || new Date()).getDay()];
   return clamp01(typeof v === 'number' ? v : CONFIG.MUSIC_VOLUME);
 }
+function shuffleTracks(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
 function todayTracks(d) {
   const dd = (d || new Date()).getDay(), khusus = CONFIG.MUSIC_HARI && CONFIG.MUSIC_HARI[dd];
   return asList(khusus && khusus.length ? khusus : (dd === 5 ? CONFIG.MUSIC_JUMAT : CONFIG.MUSIC_BIASA));
@@ -234,7 +242,7 @@ function applyMusicForToday() {
   if (k === musicDay) return;
   const wasPlaying = !bgm.paused || musicIntent;
   musicDay = k;
-  trackList = todayTracks(now);
+  trackList = shuffleTracks(todayTracks(now));
   volMusic = musicDefaultVol(now); applyVolumes();
   trackIdx = 0;
   trackIsFriday = now.getDay() === 5;
@@ -289,7 +297,15 @@ bgm.addEventListener('error', () => {
 /* Saat lagu habis: SELALU diulang (lagu yang sama bila hanya 1 lagu; bila >1 lagu lanjut ke berikutnya lalu kembali ke awal) */
 bgm.addEventListener('ended', () => {
   if (trackList.length > 1) {
-    trackIdx = (trackIdx + 1) % trackList.length;
+    trackIdx++;
+    if (trackIdx >= trackList.length) {
+      const last = trackList[trackList.length - 1];
+      trackList = shuffleTracks(trackList);
+      if (trackList[0] === last && trackList.length > 1) {
+        const tmp = trackList[0]; trackList[0] = trackList[1]; trackList[1] = tmp;
+      }
+      trackIdx = 0;
+    }
     bgm.src = ram(trackList[trackIdx]);
   } else {
     try { bgm.currentTime = 0; } catch (e) {}
@@ -621,6 +637,7 @@ function buildAzanDOM() {
   const meta = { zuhur: ['☀️', 'AZAN ZUHUR'], ashar: ['🌤️', 'AZAN ASHAR'] };
   $('azGrid').innerHTML = ['zuhur', 'ashar'].map(p => `
     <div class="az-card st-before" id="az-${p}">
+      ${p === 'zuhur' ? "<svg class=\"neon-frame-svg\" preserveAspectRatio=\"none\" stroke=\"#3F9F47\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\" viewBox=\"0 0 108 108\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path vector-effect=\"non-scaling-stroke\" d=\"M7.84999 4.52304C10.4167 4.87174 12.9833 4.7961 15.55 4.29611C18.1167 3.79612 20.6833 3.77393 23.25 4.22954C25.8167 4.68515 28.3833 4.63313 30.95 4.07349C33.5167 3.51385 36.0833 3.30905 38.65 3.45907C41.2167 3.6091 43.7833 3.64025 46.35 3.55252C48.9167 3.46479 51.4833 3.72872 54.05 4.34432C56.6167 4.95992 59.1833 5.05995 61.75 4.64441C64.3167 4.22888 66.8833 3.95074 69.45 3.81001C72.0167 3.66928 74.5833 3.51867 77.15 3.35817C79.7167 3.19768 82.2833 3.08289 84.85 3.0138C87.4166 2.94472 89.9833 3.10282 92.55 3.48811C95.1167 3.8734 97.5238 4.0717 99.7714 4.08301C102.019 4.09432 103.173 5.38331 103.232 7.94997C103.292 10.5166 103.67 13.0833 104.365 15.65C105.06 18.2166 105.138 20.7833 104.597 23.35C104.057 25.9166 103.853 28.4833 103.984 31.05C104.115 33.6166 103.921 36.1833 103.402 38.75C102.883 41.3166 102.633 43.8833 102.652 46.45C102.671 49.0166 102.93 51.5833 103.427 54.15C103.924 56.7166 104.256 59.2833 104.424 61.85C104.592 64.4166 104.434 66.9833 103.95 69.5499C103.466 72.1166 103.173 74.6833 103.071 77.2499C102.968 79.8166 103.161 82.3833 103.649 84.9499C104.137 87.5166 104.182 90.0833 103.785 92.6499C103.388 95.2166 103.291 97.854 103.494 100.562C103.698 103.27 102.517 104.445 99.95 104.088C97.3834 103.73 94.8167 103.807 92.25 104.318C89.6834 104.83 87.1167 104.777 84.55 104.159C81.9834 103.541 79.4167 103.494 76.8501 104.017C74.2834 104.54 71.7167 104.474 69.1501 103.82C66.5834 103.165 64.0167 102.893 61.4501 103.003C58.8834 103.114 56.3167 103.442 53.7501 103.989C51.1834 104.536 48.6167 104.517 46.0501 103.933C43.4834 103.348 40.9167 103.085 38.3501 103.144C35.7834 103.202 33.2167 103.585 30.65 104.292C28.0834 104.999 25.5167 104.974 22.95 104.217C20.3834 103.46 17.8167 103.267 15.25 103.638C12.6834 104.009 10.049 104.112 7.3471 103.947C4.64516 103.782 3.21816 102.417 3.06612 99.85C2.91407 97.2833 3.27189 94.7166 4.13956 92.15C5.00724 89.5833 5.22889 87.0166 4.80451 84.45C4.38014 81.8833 4.37256 79.3166 4.78179 76.75C5.19101 74.1833 5.23802 71.6166 4.92281 69.0499C4.60759 66.4833 4.31893 63.9166 4.05682 61.3499C3.7947 58.7833 3.76382 56.2166 3.96416 53.6499C4.1645 51.0832 4.12396 48.5166 3.84252 45.9499C3.56109 43.3832 3.70993 40.8166 4.28905 38.2499C4.86817 35.6832 5.17886 33.1165 5.22111 30.5499C5.26336 27.9832 4.95095 25.4165 4.28387 22.8499C3.61679 20.2832 3.15862 17.7165 2.90935 15.1499C2.66007 12.5832 2.77953 10.0832 3.26771 7.64992C3.7559 5.21663 5.28332 4.17434 7.84999 4.52304Z\"/></svg>" : "<svg class=\"neon-frame-svg\" preserveAspectRatio=\"none\" stroke=\"#FF3636\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\" viewBox=\"0 0 112 113\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path vector-effect=\"non-scaling-stroke\" d=\"M5.99995 7.0001H6.09995L10.75 4.97102L15.5 7.11381L20.25 7.65424L25 6.38528L29.75 5.07185L34.5 4.37598L39.25 7.4074L44 7.71973L48.75 9.00461L53.5 7.51571L58.2499 5.1471L63 4.93949L67.75 4.5446L72.5 7.10172L77.2499 5.61113L81.9999 9.29682L86.75 5.8137L91.5 7.16559L96.2499 7.20386L101 7.98377L105.75 5.04723L106.697 11.5001L108.122 16.2501L105.081 21.0001L103.973 25.7501L103.867 30.5001L103.895 35.2501L103.822 40.0001L103.304 44.7501L103.708 49.5001L108.454 54.2501L105.779 59.0001L106.911 63.7501L105.035 68.5001L105.647 73.2501L107.383 78.0001L108.242 82.7501L105.152 87.5001L108.615 92.2501L104.166 97.0001L106.903 101.75L105.494 106.5L101.75 105.427L96.9999 109.341L92.2499 105.701L87.4999 104.923L82.7499 105.233L78 107.709L73.25 107.43L68.5 104.508L63.75 106.291L59 108.664L54.25 105.196L49.5 109.575L44.75 107.241L39.9999 108.489L35.25 106.15L30.5 106.605L25.75 104.843L20.9999 108.664L16.25 106.547L11.5 106.779L6.74995 108.331L4.42624 103L8.16474 98.2501L8.15011 93.5001L5.73984 88.7501L4.98589 84.0001L6.8467 79.2501L5.48534 74.5001L8.23187 69.7501L6.24534 65.0001L4.77584 60.2501L6.44667 55.5001L8.31979 50.7501L5.89976 46.0001L4.09119 41.2501L3.98213 36.5001L3.31506 31.7501L5.71742 27.0001L4.85499 22.2501L5.21783 17.5001L8.43265 12.7501L6.15278 8.00009L5.99995 7.0001Z\"/></svg>"}
       <div class="az-top">
         <div class="az-ico">${meta[p][0]}</div>
         <div><div class="az-pn">${meta[p][1]}</div><div class="az-pt" id="az-${p}-time">--:--<small>WIB</small></div></div>
