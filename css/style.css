@@ -1120,3 +1120,54 @@ footer {
   }
 }
 /* === NEON BORDER FOTO VIDEO AZAN END === */
+
+/* === ANIMASI TEKS HEADER LOUD START === */
+/* Adaptasi efek fx-loud: warna tetap putih, skala proporsional untuk header,
+   tanpa color-mix() agar 100% kompatibel & ringan di browser Smart TV */
+header .brand .agency,
+header .brand h1 {
+  color: #ffffff !important;
+  display: inline-block;
+  transform-origin: left center;
+  will-change: transform;
+}
+
+header .brand .agency {
+  animation: fx-loud-header 5s infinite;
+}
+
+header .brand h1 {
+  animation: fx-loud-header 5s 0.15s infinite;
+}
+
+header .brand #monthTitle {
+  color: #ffffff !important;
+}
+
+@keyframes fx-loud-header {
+  0%, 10% {
+    transform: translate3d(0, 0, 0) scale(1);
+    text-shadow: none;
+    animation-timing-function: cubic-bezier(.2, 1.5, .4, 1);
+  }
+  16% {
+    transform: translate3d(0, 0, 0) scale(1.07);
+    text-shadow: 0 0 14px rgba(255, 255, 255, 0.72);
+  }
+  18% { transform: translate3d(-3px, 1.5px, 0) rotate(-0.9deg) scale(1.07); }
+  20% { transform: translate3d(3px, -1.5px, 0) rotate(0.9deg) scale(1.07); }
+  22% { transform: translate3d(-2.5px, -1px, 0) rotate(-0.6deg) scale(1.07); }
+  24% { transform: translate3d(2.5px, 1px, 0) rotate(0.6deg) scale(1.07); }
+  26% { transform: translate3d(-1.5px, 1px, 0) rotate(-0.3deg) scale(1.07); }
+  28% { transform: translate3d(1.5px, -1px, 0) rotate(0.3deg) scale(1.07); }
+  32% {
+    transform: translate3d(0, 0, 0) scale(1.07);
+    text-shadow: 0 0 14px rgba(255, 255, 255, 0.72);
+    animation-timing-function: cubic-bezier(.3, 1.6, .5, 1);
+  }
+  40%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    text-shadow: none;
+  }
+}
+/* === ANIMASI TEKS HEADER LOUD END === */
