@@ -1025,37 +1025,11 @@ footer {
 /* === INFOGRAFIS NEON CARD END === */
 
 /* === NEON BORDER FOTO VIDEO AZAN START === */
-/* Border Neon SVG Berjalan untuk Slide 5 (Poster), Slide 6 (Video), dan Slide 7 (Kartu Azan) */
-/* Animasi hanya aktif saat masing-masing slide (.on) tampil agar Smart TV tetap ringan */
-
+/* Border Neon SVG Berjalan khusus Slide 7 (Kartu Azan) — Slide Penghargaan & Video sudah dibersihkan */
 @keyframes nfDash1 { to { stroke-dashoffset: -397px; filter: hue-rotate(360deg); } }
 @keyframes nfDash2 { to { stroke-dashoffset: -438px; filter: hue-rotate(360deg); } }
-@keyframes nfDash3 { to { stroke-dashoffset: -463px; filter: hue-rotate(360deg); } }
 @keyframes nfHue   { to { filter: hue-rotate(360deg); } }
 
-/* 1. Slide 5 (Galeri Poster Penghargaan) & Slide 6 (Video / Pegawai Berprestasi) */
-#v4 .photo-stage,
-#v5 .video-stage {
-  position: relative !important;
-}
-
-#v4 .photo-stage .neon-frame-svg,
-#v5 .video-stage .neon-frame-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 25;
-}
-
-#v4 .photo-stage .neon-frame-svg { stroke-dasharray: 331 66; }
-#v5 .video-stage .neon-frame-svg { stroke-dasharray: 309 154; }
-
-#v4.on .photo-stage .neon-frame-svg { animation: nfDash1 8s linear infinite reverse; }
-#v5.on .video-stage .neon-frame-svg { animation: nfDash3 6s linear infinite alternate-reverse; }
-
-/* 2. Slide 7 (Kartu Nama Petugas Azan Zuhur & Ashar) */
 #v6 .az-card {
   position: relative !important;
   overflow: visible !important;
