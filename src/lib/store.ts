@@ -71,6 +71,11 @@ function readLocalStore(): DashboardBundle {
 }
 
 function writeLocalStore(bundle: DashboardBundle): DashboardBundle {
+  if (process.env.VERCEL === '1') {
+    throw new Error(
+      'Di Vercel, perubahan wajib disimpan ke Supabase. Tambahkan NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, dan SUPABASE_SERVICE_ROLE_KEY di Vercel → Settings → Environment Variables lalu Redeploy.'
+    );
+  }
   const dir = path.dirname(LOCAL_STORE_PATH);
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
   const next: DashboardBundle = {

@@ -68,6 +68,16 @@ export async function POST(req: Request) {
       });
     }
 
+    if (process.env.VERCEL === '1') {
+      return NextResponse.json(
+        {
+          error:
+            'Upload file di Vercel membutuhkan SUPABASE_SERVICE_ROLE_KEY. Tambahkan di Vercel → Settings → Environment Variables lalu Redeploy.',
+        },
+        { status: 400 }
+      );
+    }
+
     // Fallback penyimpanan lokal (public/uploads/...)
     const destDir = path.join(process.cwd(), 'public', 'uploads', folder);
     fs.mkdirSync(destDir, { recursive: true });
