@@ -330,6 +330,7 @@ export interface AzanScheduleEntry {
 export interface DashboardBundle {
   storageMode: 'supabase' | 'local';
   supabaseConfigured: boolean;
+  supabaseError?: string;
   identity: DashboardIdentity;
   theme: DashboardTheme;
   playback: DashboardPlayback;

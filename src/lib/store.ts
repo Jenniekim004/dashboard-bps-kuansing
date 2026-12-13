@@ -138,12 +138,12 @@ export async function getDashboardBundle(): Promise<DashboardBundle> {
     ]);
 
     if (settingsRes.error && slidesRes.error) {
-      // Tabel Supabase kemungkinan belum dibuat (belum jalankan supabase/schema.sql)
       const fallback = readLocalStore();
       return {
         ...fallback,
         storageMode: 'local',
         supabaseConfigured: true,
+        supabaseError: `Supabase menolak koneksi: ${settingsRes.error.message} (Periksa kembali SUPABASE_SERVICE_ROLE_KEY di Vercel — pastikan berisi sb_secret_... yang valid dari Supabase → API Keys → Secret keys).`,
       };
     }
 
@@ -773,6 +773,35 @@ export async function seedToSupabase(options?: {
           is_active: m.isActive !== false,
         };
       });
+
+      // Tambahkan juga file gambar/infografis/poster/video yang terupload agar tampil di Media Library
+      const registeredUrls = new Set(rowsToInsert.map((r) => r.file_url));
+      for (const [localUrl, pubUrl] of Object.entries(urlMap)) {
+        if (registeredUrls.has(pubUrl)) continue;
+        const meta = pathMap[localUrl];
+        const baseName = path.basename(localUrl);
+        let category: MediaCategory = 'image';
+        if (localUrl.includes('/video/')) category = 'video';
+        else if (baseName.startsWith('infografis')) category = 'infografis';
+        else if (baseName.startsWith('foto')) category = 'poster';
+        else if (baseName.includes('logo')) category = 'logo';
+        else if (baseName.includes('kepala')) category = 'kepala';
+        rowsToInsert.push({
+          category,
+          label: baseName.replace(/\.[^.]+$/, ''),
+          title: baseName.replace(/\.[^.]+$/, ''),
+          description: 'Aset bawaan BPS Kuansing',
+          file_name: baseName,
+          file_url: pubUrl,
+          storage_path: meta?.storagePath || '',
+          mime_type: meta?.mimeType || '',
+          file_size: meta?.size || 0,
+          metadata: {},
+          sort_order: rowsToInsert.length,
+          is_active: true,
+        });
+      }
+
       if (rowsToInsert.length > 0) {
         await admin.from('media_assets').insert(rowsToInsert);
       }

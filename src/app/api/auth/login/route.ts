@@ -12,7 +12,7 @@ export async function POST(req: Request) {
     };
 
     const mode = body.mode || (body.email ? 'supabase' : 'password');
-    const password = String(body.password || '');
+    const password = String(body.password || '').trim();
     const isHttps =
       req.headers.get('x-forwarded-proto') === 'https' ||
       req.url.startsWith('https://');

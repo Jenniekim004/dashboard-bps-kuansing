@@ -1,19 +1,23 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
+function cleanEnv(val?: string): string {
+  return (val || '').trim().replace(/^["']|["']$/g, '').trim();
+}
+
 export function getSupabaseUrl(): string {
-  return (process.env.NEXT_PUBLIC_SUPABASE_URL || '').trim();
+  return cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_URL);
 }
 
 export function getSupabaseAnonKey(): string {
-  return (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '').trim();
+  return cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 }
 
 export function getSupabaseServiceKey(): string {
-  return (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  return cleanEnv(process.env.SUPABASE_SERVICE_ROLE_KEY);
 }
 
 export function getSupabaseBucket(): string {
-  return (process.env.NEXT_PUBLIC_SUPABASE_BUCKET || 'dashboard-media').trim();
+  return cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_BUCKET) || 'dashboard-media';
 }
 
 export function isSupabaseConfigured(): boolean {
@@ -33,7 +37,8 @@ export function isSupabaseAdminConfigured(): boolean {
   return (
     isSupabaseConfigured() &&
     Boolean(serviceKey) &&
-    !serviceKey.includes('YOUR_SUPABASE')
+    !serviceKey.includes('YOUR_SUPABASE') &&
+    !serviceKey.includes('ISI_SECRET_KEY')
   );
 }
 

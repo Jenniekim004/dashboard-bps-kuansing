@@ -17,7 +17,8 @@ function getSecret(): string {
 }
 
 export function getAdminPassword(): string {
-  return process.env.ADMIN_PASSWORD || 'bpskuansing2026';
+  const raw = (process.env.ADMIN_PASSWORD || 'bpskuansing2026').trim();
+  return raw.replace(/^["']|["']$/g, '').trim() || 'bpskuansing2026';
 }
 
 function signPayload(data: string): string {
