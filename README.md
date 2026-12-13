@@ -1,165 +1,66 @@
-<div align="center">
+# Dashboard TV & Admin CMS — BPS Kabupaten Kuantan Singingi (Next.js + Supabase)
 
-<!-- Latar Belakang Oranye Berkedip Terus + Model Gigi Hiu Lucu -->
-<img src="https://capsule-render.vercel.app/api?type=shark&color=0:FF512F,50:FF7B00,100:F09819&height=210&section=header&text=Dashboard%20Matriks%20Kegiatan&fontSize=36&fontColor=ffffff&fontAlignY=40&desc=BPS%20Kabupaten%20Kuantan%20Singingi%20%C2%B7%20Bumi%20Pacu%20Jalur&descSize=16&descAlignY=60&animation=twinkling" width="100%" />
+Versi terbaru berbasis **Next.js 16 (App Router + TypeScript + Tailwind CSS v4)** dan **Supabase (PostgreSQL + Storage + Realtime)**.
 
-<!-- Teks Ketik Bergerak + GIF Karakter Lucu dari Cool-GIFs-For-GitHub -->
-<p align="center">
-  <img src="https://raw.githubusercontent.com/mdazfar2/Cool-GIFs-For-GitHub/main/assets/Hi.gif" width="42" />
-  <a href="https://dashboard-bps-kuansing.vercel.app">
-    <img src="https://readme-typing-svg.demolab.com?font=Plus+Jakarta+Sans&weight=700&size=16&duration=2500&pause=800&color=FF6B00&center=true&vCenter=true&width=580&lines=Layar+TV+pintar+pemantau+aktivitas+pegawai+%F0%9F%93%8A;Pengingat+azan+Zuhur+%26+Ashar+otomatis+%F0%9F%95%8C;Anti+lupa%2C+anti+izin+sakit%2C+cuma+butuh+Wi-Fi+%E2%9A%A1" alt="Typing SVG" />
-  </a>
-  <img src="https://raw.githubusercontent.com/mdazfar2/Cool-GIFs-For-GitHub/main/assets/Rocket.gif" width="42" />
-</p>
+## Fitur Utama
 
-<!-- Badge Estetik -->
-<a href="https://dashboard-bps-kuansing.vercel.app">
-  <img src="https://img.shields.io/badge/🌐_Lihat_Langsung-dashboard--bps--kuansing.vercel.app-FF6B00?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Dashboard" />
-</a>
-<img src="https://img.shields.io/badge/Sync-Google_Sheets_60s-0F9D58?style=for-the-badge&logo=googlesheets&logoColor=white" alt="Google Sheets" />
-<img src="https://img.shields.io/badge/Stack-HTML_%C2%B7_CSS_%C2%B7_JS-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="Tech Stack" />
+### 1. Layar TV Dashboard (`/`)
+- **7 Slide Bawaan + Slide Custom Tanpa Batas**: Matriks Kegiatan Pegawai, Ringkasan & Agenda Hari Ini, Sekilas BPS Kuansing, Galeri Infografis Neon, Galeri Poster Penghargaan, Tayangan Video & Foto Berprestasi, Petugas Azan Zuhur & Ashar, ditambah slide baru buatan Admin.
+- **Realtime Update dari Admin**: Perubahan konten, warna, border, ukuran, video, atau musik otomatis tampil di TV tanpa menyentuh TV (via Supabase Realtime & auto-refresh).
+- **Sinkronisasi Google Sheets & Kemenag RI**: Matriks pegawai & petugas azan sinkron otomatis dari Google Spreadsheet, jadwal sholat otomatis Teluk Kuantan (metode Kemenag RI), suara azan, panggilan petugas 5 & 1 menit sebelum azan, panggilan pegawai setelah azan, pengumuman pagi/sore, serta musik latar (termasuk playlist khusus Jumat & per hari).
 
-<br><br>
-
-<!-- Garis Pemisah Pelangi Bergerak -->
-<img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif" width="100%" />
-
-<br><br>
-
-> *Layar TV yang tahu siapa yang cuti, siapa yang dinas luar, dan siapa yang kebagian azan Zuhur. Tidak pernah lupa, tidak pernah izin sakit, cuma butuh listrik dan Wi-Fi.* <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/High%20Voltage.png" width="22" />
-
-</div>
+### 2. Panel Admin CMS (`/admin`)
+- **Login Aman**: Mendukung Password Admin (`ADMIN_PASSWORD`) atau akun Supabase Auth.
+- **Manajemen Slide & Konten**: Upload/edit konten tiap slide, tambah slide custom baru (5 template layout), ubah urutan slide, sembunyikan/tampilkan, atur durasi tayang, dan hapus slide.
+- **Manajemen Musik, Azan, Panggilan & Pengumuman**: Upload lagu MP3/M4A, suara azan, panggilan petugas, serta jadwal pengumuman otomatis langsung ke **Supabase Storage** (Signed Upload URL untuk file besar).
+- **Studio Desain (Warna, Ukuran, Border & Animasi)**: 5 preset tema instan + kustomisasi penuh warna gradien, warna 6 seksi matriks, ukuran font/logo/avatar/baris matriks, ketebalan/gaya/warna/radius border panel & media, border SVG neon berjalan, animasi header, dan live mini-preview.
+- **Migrasi 1-Klik & Backup JSON**: Migrasi aset lokal ke Supabase Storage, Media Library explorer, serta Export/Import backup konfigurasi JSON.
 
 ---
 
-## <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Clapper%20Board.png" width="28" /> Isi Tayangan (7 Slide, Berputar Terus)
+## Panduan Setup Supabase & Environment Keys
 
-| No | Slide | Isinya |
-| :-: | :--- | :--- |
-| `01` | **Matriks Kegiatan** | Tabel kegiatan seluruh pegawai, bergulir otomatis. Sekali lihat, langsung tahu Pak/Bu siapa sedang di mana |
-| `02` | **Agenda Hari Ini** | Ringkasan kegiatan hari ini dan dua hari berikutnya yang ada agendanya |
-| `03` | **Sekilas BPS Kuansing** | Profil singkat, 15 kecamatan, dan layanan PST |
-| `04` | **Infografis** | Pertumbuhan ekonomi, kemiskinan, dan IPG |
-| `05` | **Poster Penghargaan** | 16 penghargaan se-Provinsi Riau (pantas dipamerkan <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Activities/Trophy.png" width="20" />) |
-| `06` | **Tayangan Video** | Video profil, 5 Budaya Organisasi, dan Pegawai Berprestasi |
-| `07` | **Petugas Azan** | Jadwal sholat Teluk Kuantan lengkap dengan nama petugas Zuhur dan Ashar |
+1. Buat proyek di [Supabase](https://supabase.com) (atau buka proyek yang sudah ada).
+2. Buka **SQL Editor** di Supabase Dashboard, lalu salin dan jalankan seluruh isi file [`supabase/schema.sql`](supabase/schema.sql).
+   - Script ini otomatis membuat 4 tabel (`dashboard_settings`, `slides`, `media_assets`, `azan_schedules`), RLS policies, publikasi Realtime, dan Storage bucket publik `dashboard-media`.
+3. Buka **Project Settings → API** (atau **Connect → App Frameworks → Next.js**) lalu salin kunci ke file `.env.local` (dan ke **Vercel → Settings → Environment Variables** saat deploy):
 
-<br>
-
-## <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Activities/Sparkles.png" width="28" /> Fitur-Fitur yang (Semoga) Bikin Betah
-
-<img align="right" src="https://raw.githubusercontent.com/mdazfar2/Cool-GIFs-For-GitHub/main/assets/Coding.gif" width="170" />
-
-- 🔄 **Sinkron dengan Google Sheets.** Data matriks dan petugas azan diperbarui otomatis tiap 60 detik. Cukup ubah di spreadsheet, TV ikut berubah tanpa disentuh.
-- <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/Mosque.png" width="20" /> **Jadwal sholat otomatis** (metode Kemenag RI) untuk Teluk Kuantan.
-- <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Loudspeaker.png" width="20" /> **Memanggil petugas azan** 5 menit dan 1 menit sebelum azan. Panggilan pegawai diputar setelah azan selesai.
-- <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/Alarm%20Clock.png" width="20" /> **Pengumuman suara** otomatis pukul 10.00 dan 15.30.
-- <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Musical%20Note.png" width="20" /> **Musik latar** yang tidak pernah capek, dan khusus hari Jumat berganti lagu.
-- <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Film%20Frames.png" width="20" /> **Video diunduh lebih dulu** supaya tidak ngambek saat jaringan lemah.
-- <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Mobile%20Phone.png" width="20" /><img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Television.png" width="20" /> **Tampil di mana saja:** Smart TV, laptop, tablet, dan HP.
-
-<br clear="right" />
-
-## <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/File%20Folder.png" width="28" /> Struktur Folder
-
-```text
-├─ index.html
-├─ css/style.css
-├─ js/
-│  ├─ config.js    ← pengaturan (yang paling sering diedit)
-│  ├─ data.js      ← data pegawai & petugas azan cadangan
-│  └─ app.js       ← logika program (jangan diutak-atik kalau lagi ngantuk)
-└─ assets/
-   ├─ images/      foto, infografis, logo
-   ├─ video/
-   └─ audio/
-      ├─ musik/  azan/  panggilan/  pengumuman/
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://xxxxxxxxxxxx.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOi... (atau sb_publishable_...)
+SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOi... (atau sb_secret_...)
+NEXT_PUBLIC_SUPABASE_BUCKET=dashboard-media
+ADMIN_PASSWORD=bpskuansing2026
+ADMIN_SESSION_SECRET=ganti-dengan-string-acak-minimal-32-karakter
 ```
 
-<br>
+4. Jalankan aplikasi:
 
-## <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Hammer%20and%20Wrench.png" width="28" /> Cara Mengganti Isi
+```bash
+npm install
+npm run dev
+```
 
-| Mau ganti apa | Caranya |
-| :--- | :--- |
-| Jadwal kegiatan atau petugas azan | Edit Google Sheets, tunggu sekitar 1 menit |
-| Video, musik, atau foto | Taruh file di folder `assets/...` yang sesuai, lalu tulis namanya di `js/config.js` |
-| Lama tiap slide, volume, jam pengumuman | `js/config.js` |
-| Menerbitkan perubahan | `git add .` → `git commit -m "..."` → `git push`, lalu Vercel otomatis memperbarui situs |
+- Buka **Layar TV**: `http://localhost:3000`
+- Buka **Panel Admin**: `http://localhost:3000/admin` (password bawaan: `bpskuansing2026`, ubah via `ADMIN_PASSWORD` di `.env.local`)
+- Setelah `.env.local` terisi, masuk ke `/admin` → tab **Identitas & Supabase** → klik **"Migrasi Semua Aset Lokal ke Supabase Storage"** (atau jalankan `npm run supabase:upload-assets`) agar seluruh gambar, video, musik, dan audio tersimpan di Supabase Storage!
 
-<br>
+---
 
-## <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Keyboard.png" width="28" /> Tombol Rahasia (Keyboard dan Remote)
+## Tombol Pintas TV / Keyboard
 
 | Tombol | Fungsi |
 | :---: | :--- |
-| `Spasi` / `Enter` *(OK di remote)* | Jeda atau lanjut |
+| `Spasi` / `Enter` | Jeda / lanjut tayangan |
 | `←` `→` | Ganti bulan |
-| `S` | Slide berikutnya |
-| `A` | Putar atau hentikan musik |
-| `↑` `↓` | Volume musik |
+| `S` | Pindah ke slide berikutnya |
+| `A` | Putar / hentikan musik latar |
+| `↑` `↓` | Volume musik latar |
 | `+` `-` | Volume azan |
-| `[` `]` | Volume panggilan |
+| `[` `]` | Volume panggilan & pengumuman |
 | `V` / `R` | Tampilkan panel volume / reset volume |
-| `Esc` | Kembali ke bulan berjalan dan hentikan panggilan |
-| `T` `Y` | Tes azan Zuhur / Ashar |
-| `U` `I` | Tes panggil petugas Zuhur / Ashar |
+| `T` / `Y` | Tes azan Zuhur / Ashar |
+| `U` / `I` | Tes panggil petugas Zuhur / Ashar |
 | `O` | Tes panggilan pegawai |
-| `P` `L` | Tes pengumuman pagi / sore |
-
-> <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Mobile%20Phone.png" width="20" /> **Di HP:** geser kiri atau kanan untuk pindah slide, sentuh layar untuk menjeda 20 detik.
-
-<br>
-
-## <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Toolbox.png" width="28" /> Bahan-Bahan
-
-HTML + CSS + JavaScript murni. Tanpa framework, tanpa drama. Ditambah Google Sheets dan Apps Script, Aladhan API untuk jadwal sholat, GitHub, dan Vercel.
-
-<br>
-
-## <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Symbols/Warning.png" width="28" /> Catatan Penting
-
-- <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Speaker%20High%20Volume.png" width="20" /> Karena aturan browser, **suara baru bisa jalan setelah layar disentuh atau diklik satu kali**. Ini bukan bug, browsernya yang protektif.
-- 🔁 Setelah ada pembaruan, muat ulang dengan **Ctrl + F5**.
-- <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Animals/Bug.png" width="20" /> Bug yang sudah dibasmi sudah banyak. Yang belum ketahuan pasti masih ada, jadi mohon dilaporkan ya.
-
----
-
-## <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Smilies/Sparkling%20Heart.png" width="28" /> Kesan dan Pesan
-
-<img align="right" src="https://user-images.githubusercontent.com/74038190/212747919-84b68444-0d81-46db-a338-7ec50e9dd4cd.gif" width="180" />
-
-### **Kesan**
-Awalnya saya kira magang itu soal mengerjakan yang ditugaskan. Ternyata di BPS Kuantan Singingi saya belajar bahwa data yang baik lahir dari ketelitian dan kedisiplinan, dari angka statistik sampai azan yang harus tepat waktu. Terima kasih kepada Bapak dan Ibu pegawai yang sabar membimbing, berbagi cerita, dan ikut menguji dashboard ini. Dashboard ini lahir dari banyak coba-coba, banyak error, dan satu kali panik karena `git push`. Alhamdulillah semuanya berakhir hijau <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Symbols/Check%20Mark%20Button.png" width="20" />.
-
-### **Pesan untuk yang meneruskan**
-1. Jangan takut error. Kalau layarnya aneh, berarti ada yang bisa diperbaiki. <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Hammer%20and%20Wrench.png" width="20" />
-2. Sebelum mengubah apa pun, simpan cadangan dulu.
-3. Kalau sesuatu tidak jalan, coba **Ctrl + F5** sebelum menyalahkan kode.
-4. Kalau semua sudah jalan, jangan diutak-atik lagi demi "sekalian merapikan". <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Smilies/Grinning%20Face%20with%20Sweat.png" width="22" />
-5. Terakhir, rawat dashboard ini seperti merawat tanaman kantor: jangan dibiarkan tanpa data terbaru. <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Animals/Seedling.png" width="20" />
-
-<br clear="right" />
-
----
-
-<div align="center">
-
-<!-- Garis Pemisah Pelangi Bergerak -->
-<img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif" width="100%" />
-
-<br><br>
-
-<img src="https://raw.githubusercontent.com/mdazfar2/Cool-GIFs-For-GitHub/main/assets/Thanks.gif" width="160" />
-
-<br>
-
-Dibuat dengan <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Smilies/Beating%20Heart.png" width="20" />, kopi, dan beberapa kali <code>git push</code> yang bikin deg-degan oleh<br>
-<b>Ikhlasul Qalbi, S.T.</b> · Peserta Magang BPS Kabupaten Kuantan Singingi · 2026
-
-<br>
-
-<!-- Footer Oranye Berkedip Terus -->
-<img src="https://capsule-render.vercel.app/api?type=shark&color=0:F09819,50:FF7B00,100:FF512F&height=110&section=footer&animation=twinkling" width="100%" />
-
-</div>
+| `P` / `L` | Tes pengumuman pagi / sore |
+| `Esc` | Kembali ke bulan berjalan & hentikan panggilan/azan |
