@@ -14,9 +14,11 @@ import {
   Palette,
   RefreshCw,
   Settings,
+  Sparkles,
   AlertCircle,
 } from 'lucide-react';
 import type { DashboardBundle } from '@/types/dashboard';
+import { VisualCanvasEditor } from './VisualCanvasEditor';
 import { SlidesManager } from './SlidesManager';
 import { AudioManager } from './AudioManager';
 import { ThemeCustomizer } from './ThemeCustomizer';
@@ -28,7 +30,7 @@ interface AdminDashboardProps {
   initialBundle: DashboardBundle;
 }
 
-type AdminTab = 'slides' | 'audio' | 'theme' | 'settings';
+type AdminTab = 'visual' | 'slides' | 'audio' | 'theme' | 'settings';
 
 export function AdminDashboard({
   initialAuthenticated,
@@ -38,7 +40,7 @@ export function AdminDashboard({
   const [authenticated, setAuthenticated] = useState(initialAuthenticated);
   const [adminUser, setAdminUser] = useState(initialUser || 'Admin BPS Kuansing');
   const [bundle, setBundle] = useState<DashboardBundle>(initialBundle);
-  const [activeTab, setActiveTab] = useState<AdminTab>('slides');
+  const [activeTab, setActiveTab] = useState<AdminTab>('visual');
   const [refreshing, setRefreshing] = useState(false);
 
   // Login state
@@ -207,6 +209,7 @@ export function AdminDashboard({
 
   /* ========== AUTHENTICATED ADMIN CMS ========== */
   const tabs: Array<{ id: AdminTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
+    { id: 'visual', label: '✨ Studio Visual (Klik Langsung)', icon: Sparkles },
     { id: 'slides', label: 'Slide & Konten', icon: Layers },
     { id: 'audio', label: 'Musik, Azan & Audio', icon: Music },
     { id: 'theme', label: 'Warna, Ukuran & Border', icon: Palette },
@@ -331,6 +334,9 @@ export function AdminDashboard({
               <div className="mt-0.5 font-normal">{bundle.supabaseError}</div>
             </div>
           </div>
+        )}
+        {activeTab === 'visual' && (
+          <VisualCanvasEditor bundle={bundle} onBundleChange={setBundle} onNotify={notify} />
         )}
         {activeTab === 'slides' && (
           <SlidesManager bundle={bundle} onBundleChange={setBundle} onNotify={notify} />

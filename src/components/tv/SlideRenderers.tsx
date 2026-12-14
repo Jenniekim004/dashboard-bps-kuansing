@@ -5,6 +5,7 @@ import type {
   AgendaSlideContent,
   AzanScheduleEntry,
   AzanSlideContent,
+  CanvasOverlayItem,
   CustomSlideContent,
   DashboardTheme,
   InfografisSlideContent,
@@ -17,6 +18,46 @@ import type {
 } from '@/types/dashboard';
 import { BULAN_NAMA, BULAN_SINGKAT, HARI } from '@/lib/fallback-matrix';
 import { NeonFrameSvg } from './NeonFrameSvg';
+
+export function OverlayItemsLayer({ items }: { items?: CanvasOverlayItem[] }) {
+  if (!items || items.length === 0) return null;
+  return (
+    <div className="tv-overlay-layer">
+      {items.map((item) => (
+        <div
+          key={item.id}
+          className="tv-overlay-item"
+          style={{
+            left: `${item.x}%`,
+            top: `${item.y}%`,
+            width: `${item.w}%`,
+            height: `${item.h}%`,
+            background: item.kind === 'image' ? item.bgColor || 'transparent' : item.bgColor || 'rgba(221,107,29,0.92)',
+            color: item.textColor || '#ffffff',
+            border: item.borderWidth ? `${item.borderWidth}px solid ${item.borderColor || '#ffffff'}` : 'none',
+            borderRadius: `${item.borderRadius ?? 12}px`,
+            opacity: item.opacity ?? 1,
+            boxShadow: item.shadow !== false ? '0 8px 22px rgba(0,0,0,0.22)' : 'none',
+            fontSize: `${item.fontSizeRem ?? 1.15}rem`,
+            fontWeight: 800,
+            padding: item.kind === 'image' ? 0 : '0.4rem 0.85rem',
+            lineHeight: 1.25,
+          }}
+        >
+          {item.kind === 'image' && item.src ? (
+            <img
+              src={item.src}
+              alt={item.text || 'Overlay'}
+              style={{ objectFit: item.fit || 'contain' }}
+            />
+          ) : (
+            <span style={{ whiteSpace: 'pre-line' }}>{item.text || 'Teks Baru'}</span>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export function getSlideOverrideStyle(slide: SlideConfig): CSSProperties {
   const ov = slide.styleOverride;
@@ -419,7 +460,16 @@ export function InfografisSlideView({
               )}
               <div className="info-img-box">
                 {card.imageUrl ? (
-                  <img decoding="async" src={card.imageUrl} alt={card.title} />
+                  <img
+                    decoding="async"
+                    src={card.imageUrl}
+                    alt={card.title}
+                    style={{
+                      objectFit: card.imageFit || 'contain',
+                      transform: card.imageScale && card.imageScale !== 1 ? `scale(${card.imageScale})` : undefined,
+                      transition: 'transform 0.25s ease',
+                    }}
+                  />
                 ) : (
                   <div style={{ color: 'var(--mut)', fontSize: '0.85rem' }}>
                     Belum ada gambar
@@ -518,6 +568,10 @@ export function PosterSlideView({
                   decoding="async"
                   src={item.src}
                   alt={item.title}
+                  style={{
+                    objectFit: item.imageFit || 'contain',
+                    transform: item.imageScale && item.imageScale !== 1 ? `scale(${item.imageScale})` : undefined,
+                  }}
                 />
                 <div className="p-caption">
                   <div>
@@ -553,12 +607,21 @@ interface VideoSlideProps {
 export function VideoSlideView({
   slide,
   videoRef,
+  activeItemIndex,
   isImageMode,
   imageSrc,
   badgeText,
   missingMessage,
 }: VideoSlideProps) {
   const c = (slide.content || {}) as Partial<VideoSlideContent>;
+  const activeItem = (c.items || [])[activeItemIndex];
+  const mediaStyle: CSSProperties = {
+    objectFit: activeItem?.mediaFit || 'contain',
+    transform:
+      activeItem?.mediaScale && activeItem.mediaScale !== 1
+        ? `scale(${activeItem.mediaScale})`
+        : undefined,
+  };
 
   return (
     <div className="info-gallery-wrap">
@@ -578,7 +641,7 @@ export function VideoSlideView({
           ref={videoRef}
           playsInline
           preload="auto"
-          style={{ display: isImageMode ? 'none' : 'block' }}
+          style={{ ...mediaStyle, display: isImageMode ? 'none' : 'block' }}
         />
         {isImageMode && imageSrc && (
           <img
@@ -586,6 +649,7 @@ export function VideoSlideView({
             src={imageSrc}
             alt={badgeText}
             decoding="async"
+            style={mediaStyle}
           />
         )}
         {missingMessage && (

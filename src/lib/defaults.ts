@@ -80,6 +80,17 @@ export const DEFAULT_THEME: DashboardTheme = {
   slideTransition: 'slide-up',
   slideCardAnim: true,
   frameMs: 33,
+  showHeader: true,
+  showLogo: true,
+  showMonthsBar: true,
+  showClock: true,
+  showKepalaBar: true,
+  showFooter: true,
+  headerPaddingY: 0.62,
+  kepalaPaddingY: 0.48,
+  headerOrder: ['brand', 'months', 'clock'],
+  mediaScale: 1.0,
+  globalOverlays: [],
 };
 
 export const THEME_PRESETS: Array<{

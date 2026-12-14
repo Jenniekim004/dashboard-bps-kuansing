@@ -132,7 +132,7 @@ body.tv-body {
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding: 0.62rem 1.5rem;
+  padding: var(--tv-header-py, 0.62rem) 1.5rem;
   background: var(--header-bg);
   border-bottom: 1px solid rgba(255, 255, 255, 0.45);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 24px rgba(var(--accent-d-rgb), 0.22);
@@ -344,7 +344,7 @@ body.tv-body {
   display: flex;
   align-items: center;
   gap: 1.1rem;
-  padding: 0.48rem 1.5rem;
+  padding: var(--tv-kepala-py, 0.48rem) 1.5rem;
   background: var(--panel-bg-rgba);
   border-bottom: var(--tv-border-w) var(--tv-border-style) var(--accent);
   box-shadow: var(--shadow);
@@ -1623,6 +1623,29 @@ body.tv-body {
   gap: 0.45rem;
   box-shadow: var(--shadow);
   overflow: hidden;
+}
+
+/* FREE-POSITIONED VISUAL OVERLAYS (FOTO / TEKS / BADGE) */
+.tv-shell .tv-overlay-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+  overflow: hidden;
+}
+.tv-shell .tv-overlay-item {
+  position: absolute;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+.tv-shell .tv-overlay-item img {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 /* FOOTER */

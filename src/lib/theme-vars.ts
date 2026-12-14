@@ -74,6 +74,9 @@ export function buildThemeCssVars(theme: DashboardTheme): CSSProperties {
     '--tv-slide-pad': `${theme.slidePaddingRem ?? 0.65}rem`,
     '--tv-card-gap': `${theme.cardGapRem ?? 1.0}rem`,
     '--tv-footer-h': `${theme.footerHeightRem ?? 2.2}rem`,
+    '--tv-header-py': `${theme.headerPaddingY ?? 0.62}rem`,
+    '--tv-kepala-py': `${theme.kepalaPaddingY ?? 0.48}rem`,
+    '--tv-media-scale': String(theme.mediaScale ?? 1),
 
     '--tv-border-w': `${theme.panelBorderWidth ?? 1.5}px`,
     '--tv-border-style': theme.panelBorderStyle || 'solid',

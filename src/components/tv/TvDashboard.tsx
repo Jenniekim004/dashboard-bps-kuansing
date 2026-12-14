@@ -27,6 +27,7 @@ import {
   getSlideOverrideStyle,
   InfografisSlideView,
   MatrixSlideView,
+  OverlayItemsLayer,
   PosterSlideView,
   ProfilSlideView,
   VideoSlideView,
@@ -1609,69 +1610,88 @@ export function TvDashboard({ initialBundle }: { initialBundle: DashboardBundle 
       <audio ref={callAudioRef} preload="none" />
 
       {/* HEADER */}
-      <header className="tv-header">
-        <div className="brand-wrap">
-          <div className="bps-badge" title={bundle.identity.agencyName}>
-            {bundle.identity.logoUrl ? (
-              <img src={bundle.identity.logoUrl} alt="Logo BPS" />
-            ) : (
-              <svg viewBox="0 0 120 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M16 74C22 38 48 16 86 14C62 24 44 43 38 74H16Z" fill="#0072BC" />
-                <path d="M42 74C47 46 67 28 99 26C79 35 64 51 59 74H42Z" fill="#7AC143" />
-                <path d="M64 74C68 54 83 41 108 40C93 47 82 59 78 74H64Z" fill="#F7941D" />
-                <text x="60" y="93" textAnchor="middle" fill="#0F294A" fontFamily="Arial,sans-serif" fontWeight="900" fontSize="18" letterSpacing="2">
-                  BPS
-                </text>
-              </svg>
-            )}
-          </div>
-          <div className="brand">
-            <div className="agency">{bundle.identity.agencyName}</div>
-            <h1>
-              {bundle.identity.dashboardTitle}{' '}
-              <span id="monthTitle">
-                {BULAN_NAMA[activeMonth].toUpperCase()} {bundle.identity.year}
-              </span>
-            </h1>
-            <small>
-              <span>
-                {isCurrentMonth
-                  ? `Bulan Berjalan · ${HARI[new Date(bundle.identity.year, activeMonth, activeDay).getDay()]}, ${activeDay} ${BULAN_NAMA[activeMonth]} ${bundle.identity.year}`
-                  : `Pratinjau ${BULAN_NAMA[activeMonth]} ${bundle.identity.year} (Bulan Aktif: ${BULAN_NAMA[realNow.m]})`}
-              </span>
-            </small>
-          </div>
-        </div>
-
-        <div className="months-bar" title="Klik bulan untuk melihat jadwal bulan tersebut">
-          {availableMonths.map((idx) => {
-            const cls = [
-              'm-pill',
-              idx === activeMonth ? 'active' : '',
-              idx === realNow.m ? 'now' : '',
-            ]
-              .filter(Boolean)
-              .join(' ');
-            return (
-              <div key={idx} className={cls} onClick={() => jumpToMonth(idx)}>
-                {BULAN_NAMA[idx].toUpperCase()}
-              </div>
-            );
+      {bundle.theme.showHeader !== false && (
+        <header className="tv-header">
+          {(bundle.theme.headerOrder || ['brand', 'months', 'clock']).map((block) => {
+            if (block === 'brand') {
+              return (
+                <div className="brand-wrap" key="brand">
+                  {bundle.theme.showLogo !== false && (
+                    <div className="bps-badge" title={bundle.identity.agencyName}>
+                      {bundle.identity.logoUrl ? (
+                        <img src={bundle.identity.logoUrl} alt="Logo BPS" />
+                      ) : (
+                        <svg viewBox="0 0 120 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M16 74C22 38 48 16 86 14C62 24 44 43 38 74H16Z" fill="#0072BC" />
+                          <path d="M42 74C47 46 67 28 99 26C79 35 64 51 59 74H42Z" fill="#7AC143" />
+                          <path d="M64 74C68 54 83 41 108 40C93 47 82 59 78 74H64Z" fill="#F7941D" />
+                          <text x="60" y="93" textAnchor="middle" fill="#0F294A" fontFamily="Arial,sans-serif" fontWeight="900" fontSize="18" letterSpacing="2">
+                            BPS
+                          </text>
+                        </svg>
+                      )}
+                    </div>
+                  )}
+                  <div className="brand">
+                    <div className="agency">{bundle.identity.agencyName}</div>
+                    <h1>
+                      {bundle.identity.dashboardTitle}{' '}
+                      <span id="monthTitle">
+                        {BULAN_NAMA[activeMonth].toUpperCase()} {bundle.identity.year}
+                      </span>
+                    </h1>
+                    <small>
+                      <span>
+                        {isCurrentMonth
+                          ? `Bulan Berjalan · ${HARI[new Date(bundle.identity.year, activeMonth, activeDay).getDay()]}, ${activeDay} ${BULAN_NAMA[activeMonth]} ${bundle.identity.year}`
+                          : `Pratinjau ${BULAN_NAMA[activeMonth]} ${bundle.identity.year} (Bulan Aktif: ${BULAN_NAMA[realNow.m]})`}
+                      </span>
+                    </small>
+                  </div>
+                </div>
+              );
+            }
+            if (block === 'months') {
+              if (bundle.theme.showMonthsBar === false) return null;
+              return (
+                <div className="months-bar" key="months" title="Klik bulan untuk melihat jadwal bulan tersebut">
+                  {availableMonths.map((idx) => {
+                    const cls = [
+                      'm-pill',
+                      idx === activeMonth ? 'active' : '',
+                      idx === realNow.m ? 'now' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ');
+                    return (
+                      <div key={idx} className={cls} onClick={() => jumpToMonth(idx)}>
+                        {BULAN_NAMA[idx].toUpperCase()}
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            }
+            if (block === 'clock') {
+              if (bundle.theme.showClock === false) return null;
+              return (
+                <div className="tv-clock" key="clock">
+                  {clockText}
+                  <small>{dateText}</small>
+                </div>
+              );
+            }
+            return null;
           })}
-        </div>
-
-        <div className="tv-clock">
-          {clockText}
-          <small>{dateText}</small>
-        </div>
-      </header>
+        </header>
+      )}
 
       <div className="prog-wrap">
         <div className="prog-bar" ref={progBarRef} />
       </div>
 
       {/* KEPALA BPS BAR */}
-      {kepalaInfo && (
+      {bundle.theme.showKepalaBar !== false && kepalaInfo && (
         <div className="kp">
           <div className="av">
             {bundle.identity.kepalaPhotoUrl ? (
@@ -1786,12 +1806,16 @@ export function TvDashboard({ initialBundle }: { initialBundle: DashboardBundle 
                 />
               )}
               {slide.type === 'custom' && <CustomSlideView slide={slide} />}
+              <OverlayItemsLayer items={slide.styleOverride?.overlays} />
             </section>
           );
         })}
       </main>
 
+      <OverlayItemsLayer items={bundle.theme.globalOverlays} />
+
       {/* FOOTER */}
+      {bundle.theme.showFooter !== false && (
       <footer className="tv-footer">
         <button
           id="bgmBtn"
@@ -1854,6 +1878,7 @@ export function TvDashboard({ initialBundle }: { initialBundle: DashboardBundle 
           ⚙️ Admin ({viewIndex + 1}/{enabledSlides.length})
         </Link>
       </footer>
+      )}
     </div>
   );
 }

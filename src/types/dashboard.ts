@@ -41,6 +41,26 @@ export interface DashboardIdentity {
   footerSyncLabel: string;
 }
 
+export interface CanvasOverlayItem {
+  id: string;
+  kind: 'image' | 'text' | 'badge';
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  src?: string;
+  text?: string;
+  bgColor?: string;
+  textColor?: string;
+  borderColor?: string;
+  borderWidth?: number;
+  borderRadius?: number;
+  fontSizeRem?: number;
+  opacity?: number;
+  shadow?: boolean;
+  fit?: 'contain' | 'cover';
+}
+
 export interface DashboardTheme {
   presetId: string;
   accent: string;
@@ -93,6 +113,18 @@ export interface DashboardTheme {
   slideTransition: 'slide-up' | 'fade' | 'zoom' | 'slide-left' | 'none';
   slideCardAnim: boolean;
   frameMs: number;
+  /* Visual Click-to-Edit Layout & Visibility */
+  showHeader?: boolean;
+  showLogo?: boolean;
+  showMonthsBar?: boolean;
+  showClock?: boolean;
+  showKepalaBar?: boolean;
+  showFooter?: boolean;
+  headerPaddingY?: number;
+  kepalaPaddingY?: number;
+  headerOrder?: Array<'brand' | 'months' | 'clock'>;
+  mediaScale?: number;
+  globalOverlays?: CanvasOverlayItem[];
 }
 
 export interface DashboardPlayback {
@@ -156,6 +188,7 @@ export interface SlideStyleOverride {
   paddingRem?: number;
   titleColor?: string;
   gridCols?: number;
+  overlays?: CanvasOverlayItem[];
 }
 
 export interface MatrixSlideContent {
@@ -203,6 +236,8 @@ export interface InfografisCardItem {
   imageUrl: string;
   accentColor: string;
   neonVariant: 1 | 2 | 3;
+  imageScale?: number;
+  imageFit?: 'contain' | 'cover';
 }
 
 export interface InfografisSlideContent {
@@ -218,6 +253,8 @@ export interface PosterCardItem {
   src: string;
   title: string;
   desc: string;
+  imageScale?: number;
+  imageFit?: 'contain' | 'cover';
 }
 
 export interface PosterSlideContent {
@@ -237,6 +274,8 @@ export interface VideoPlaylistItem {
   url: string;
   fallbackUrls?: string[];
   seconds?: number;
+  mediaScale?: number;
+  mediaFit?: 'contain' | 'cover';
 }
 
 export interface VideoSlideContent {
