@@ -44,7 +44,7 @@ export function AdminDashboard({
   const [refreshing, setRefreshing] = useState(false);
 
   // Login state
-  const [loginMode, setLoginMode] = useState<'password' | 'supabase'>('password');
+  const [loginMode, setLoginMode] = useState<'password' | 'firebase'>('password');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -117,7 +117,7 @@ export function AdminDashboard({
             </div>
             <h1 className="text-2xl font-black text-slate-900">Panel Admin TV Dashboard</h1>
             <p className="text-xs text-slate-500">
-              Kelola slide, unggah video/foto/musik ke Supabase, dan ubah warna, ukuran & border layar TV
+              Kelola slide, unggah video/foto/musik ke Firebase & Cloud Storage, dan ubah warna, ukuran & border layar TV
             </p>
           </div>
 
@@ -133,17 +133,17 @@ export function AdminDashboard({
             </button>
             <button
               type="button"
-              onClick={() => setLoginMode('supabase')}
+              onClick={() => setLoginMode('firebase')}
               className={`rounded-lg py-2 transition cursor-pointer ${
-                loginMode === 'supabase' ? 'bg-white text-orange-700 shadow-sm' : 'text-slate-500'
+                loginMode === 'firebase' ? 'bg-white text-orange-700 shadow-sm' : 'text-slate-500'
               }`}
             >
-              Akun Supabase Auth
+              Akun Firebase Auth
             </button>
           </div>
 
           <form onSubmit={handleLogin} className="space-y-4">
-            {loginMode === 'supabase' && (
+            {loginMode === 'firebase' && (
               <div>
                 <label className="mb-1 block text-xs font-semibold text-slate-700">Email Admin</label>
                 <input
@@ -158,7 +158,7 @@ export function AdminDashboard({
             )}
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700">
-                {loginMode === 'supabase' ? 'Password Supabase' : 'Password Admin'}
+                {loginMode === 'firebase' ? 'Password Firebase' : 'Password Admin'}
               </label>
               <div className="relative">
                 <input
@@ -213,7 +213,7 @@ export function AdminDashboard({
     { id: 'slides', label: 'Slide & Konten', icon: Layers },
     { id: 'audio', label: 'Musik, Azan & Audio', icon: Music },
     { id: 'theme', label: 'Warna, Ukuran & Border', icon: Palette },
-    { id: 'settings', label: 'Identitas & Supabase', icon: Settings },
+    { id: 'settings', label: 'Identitas & Firebase', icon: Settings },
   ];
 
   return (
@@ -258,13 +258,19 @@ export function AdminDashboard({
           <div className="flex flex-wrap items-center gap-2">
             <span
               className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
-                bundle.storageMode === 'supabase'
-                  ? 'bg-emerald-950/40 text-emerald-100 border border-emerald-300/40'
+                bundle.storageMode === 'firebase'
+                  ? 'bg-emerald-950/50 text-emerald-100 border border-emerald-300/50'
+                  : bundle.storageMode === 'supabase'
+                  ? 'bg-sky-950/40 text-sky-100 border border-sky-300/40'
                   : 'bg-amber-950/40 text-amber-100 border border-amber-300/40'
               }`}
             >
               <Database className="h-3.5 w-3.5" />
-              {bundle.storageMode === 'supabase' ? 'Supabase Connected' : 'Mode Lokal (Belum konek Supabase)'}
+              {bundle.storageMode === 'firebase'
+                ? '🔥 Firebase Connected'
+                : bundle.storageMode === 'supabase'
+                ? 'Supabase Active (Siap Migrasi Firebase)'
+                : 'Mode Lokal'}
             </span>
 
             <button
@@ -326,12 +332,13 @@ export function AdminDashboard({
 
       {/* MAIN CONTENT */}
       <main className="mx-auto max-w-7xl px-4 py-6">
-        {bundle.supabaseError && (
-          <div className="mb-5 flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-800 shadow-xs">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+        {(bundle.firebaseError || bundle.supabaseError) && (
+          <div className="mb-5 flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-900 shadow-xs">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
             <div>
-              <div className="font-bold">Koneksi Supabase Gagal:</div>
-              <div className="mt-0.5 font-normal">{bundle.supabaseError}</div>
+              <div className="font-bold">Info Koneksi Database:</div>
+              {bundle.firebaseError && <div className="mt-0.5 font-normal">{bundle.firebaseError}</div>}
+              {bundle.supabaseError && <div className="mt-0.5 font-normal">{bundle.supabaseError}</div>}
             </div>
           </div>
         )}

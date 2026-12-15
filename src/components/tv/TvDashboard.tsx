@@ -19,7 +19,9 @@ import {
   HARI,
 } from '@/lib/fallback-matrix';
 import { buildThemeCssVars } from '@/lib/theme-vars';
+import { getFirebaseClientDb } from '@/lib/firebase';
 import { getSupabaseBrowserClient } from '@/lib/supabase';
+import { collection, doc, onSnapshot } from 'firebase/firestore';
 import {
   AgendaSlideView,
   AzanSlideView,
@@ -305,20 +307,45 @@ export function TvDashboard({ initialBundle }: { initialBundle: DashboardBundle 
 
   useEffect(() => {
     const timer = setInterval(refreshBundle, 45000);
-    const sb = getSupabaseBrowserClient();
-    if (!sb) return () => clearInterval(timer);
+    const cleanups: Array<() => void> = [];
 
-    const channel = sb
-      .channel('bps-tv-realtime')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'dashboard_settings' }, () => refreshBundle())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'slides' }, () => refreshBundle())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'media_assets' }, () => refreshBundle())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'azan_schedules' }, () => refreshBundle())
-      .subscribe();
+    // 1. Firebase Firestore Realtime (onSnapshot)
+    const fbDb = getFirebaseClientDb();
+    if (fbDb) {
+      let skipFirst = 4;
+      const onSnap = () => {
+        if (skipFirst > 0) {
+          skipFirst--;
+          return;
+        }
+        refreshBundle();
+      };
+      try {
+        cleanups.push(onSnapshot(doc(fbDb, 'dashboard_settings', 'main'), onSnap, () => {}));
+        cleanups.push(onSnapshot(collection(fbDb, 'slides'), onSnap, () => {}));
+        cleanups.push(onSnapshot(collection(fbDb, 'media_assets'), onSnap, () => {}));
+        cleanups.push(onSnapshot(collection(fbDb, 'azan_schedules'), onSnap, () => {}));
+      } catch {}
+    }
+
+    // 2. Supabase Realtime fallback
+    const sb = getSupabaseBrowserClient();
+    if (sb) {
+      const channel = sb
+        .channel('bps-tv-realtime')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'dashboard_settings' }, () => refreshBundle())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'slides' }, () => refreshBundle())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'media_assets' }, () => refreshBundle())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'azan_schedules' }, () => refreshBundle())
+        .subscribe();
+      cleanups.push(() => {
+        sb.removeChannel(channel);
+      });
+    }
 
     return () => {
       clearInterval(timer);
-      sb.removeChannel(channel);
+      cleanups.forEach((fn) => fn());
     };
   }, [refreshBundle]);
 

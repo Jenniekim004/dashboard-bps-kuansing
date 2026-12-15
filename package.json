@@ -8,10 +8,13 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "supabase:upload-assets": "node scripts/upload-assets-to-supabase.mjs"
+    "supabase:upload-assets": "node scripts/upload-assets-to-supabase.mjs",
+    "firebase:migrate": "node scripts/migrate-supabase-to-firebase.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
+    "firebase": "^13.5.1",
+    "firebase-admin": "^14.6.0",
     "lucide-react": "^1.91.0",
     "next": "^16.5.1",
     "react": "^19.3.1",

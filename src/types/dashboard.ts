@@ -367,7 +367,11 @@ export interface AzanScheduleEntry {
 }
 
 export interface DashboardBundle {
-  storageMode: 'supabase' | 'local';
+  storageMode: 'firebase' | 'supabase' | 'local';
+  firebaseConfigured?: boolean;
+  firebaseAdminConfigured?: boolean;
+  firebaseProjectId?: string;
+  firebaseError?: string;
   supabaseConfigured: boolean;
   supabaseError?: string;
   identity: DashboardIdentity;

@@ -6,7 +6,7 @@ export interface UploadResult {
   fileName: string;
   mimeType: string;
   fileSize: number;
-  mode: 'supabase' | 'local';
+  mode: 'firebase' | 'supabase' | 'local';
   asset?: MediaAssetRecord;
 }
 
@@ -50,15 +50,20 @@ export async function uploadMediaFile(options: {
 
   let fileUrl = '';
   let storagePath = '';
-  let mode: 'supabase' | 'local' = 'local';
+  let mode: 'firebase' | 'supabase' | 'local' = 'local';
 
-  if (signedJson.mode === 'supabase' && signedJson.signedUrl) {
-    mode = 'supabase';
+  if (
+    (signedJson.mode === 'firebase' || signedJson.mode === 'supabase') &&
+    signedJson.signedUrl
+  ) {
+    mode = signedJson.mode;
     await new Promise<void>((resolve, reject) => {
       const xhr = new XMLHttpRequest();
       xhr.open('PUT', signedJson.signedUrl, true);
       xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
-      xhr.setRequestHeader('x-upsert', 'true');
+      if (mode === 'supabase') {
+        xhr.setRequestHeader('x-upsert', 'true');
+      }
       xhr.upload.onprogress = (ev) => {
         if (ev.lengthComputable) {
           const pct = Math.min(92, Math.round((ev.loaded / ev.total) * 85) + 7);
@@ -67,16 +72,20 @@ export async function uploadMediaFile(options: {
       };
       xhr.onload = () => {
         if (xhr.status >= 200 && xhr.status < 300) resolve();
-        else reject(new Error(`Upload Supabase gagal (HTTP ${xhr.status}): ${xhr.responseText || 'Periksa bucket & policy'}`));
+        else
+          reject(
+            new Error(
+              `Upload ${mode === 'firebase' ? 'Firebase' : 'Supabase'} gagal (HTTP ${xhr.status})`
+            )
+          );
       };
-      xhr.onerror = () => reject(new Error('Koneksi terputus saat mengunggah ke Supabase Storage'));
+      xhr.onerror = () => reject(new Error('Koneksi terputus saat mengunggah media'));
       xhr.send(file);
     });
 
     fileUrl = signedJson.publicUrl;
     storagePath = signedJson.path;
   } else {
-    mode = 'local';
     const formData = new FormData();
     formData.append('file', file);
     formData.append('category', category);
@@ -84,7 +93,7 @@ export async function uploadMediaFile(options: {
     const uploadData = await new Promise<{
       fileUrl: string;
       storagePath: string;
-      mode: 'supabase' | 'local';
+      mode: 'firebase' | 'supabase' | 'local';
     }>((resolve, reject) => {
       const xhr = new XMLHttpRequest();
       xhr.open('POST', '/api/media/local-upload', true);

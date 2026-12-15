@@ -686,10 +686,13 @@ export const DEFAULT_MEDIA_ASSETS: MediaAssetRecord[] = [
   },
 ];
 
-export function createDefaultBundle(supabaseConfigured = false): DashboardBundle {
+export function createDefaultBundle(
+  mode: 'firebase' | 'supabase' | 'local' = 'local'
+): DashboardBundle {
   return {
-    storageMode: supabaseConfigured ? 'supabase' : 'local',
-    supabaseConfigured,
+    storageMode: mode,
+    firebaseConfigured: mode === 'firebase',
+    supabaseConfigured: mode === 'supabase',
     identity: structuredClone(DEFAULT_IDENTITY),
     theme: structuredClone(DEFAULT_THEME),
     playback: structuredClone(DEFAULT_PLAYBACK),

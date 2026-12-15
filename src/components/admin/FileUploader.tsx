@@ -58,8 +58,10 @@ export function FileUploader({
       });
       onUploaded(result);
       setDoneMsg(
-        result.mode === 'supabase'
-          ? `Tersimpan di Supabase Storage (${file.name})`
+        result.mode === 'firebase'
+          ? `Tersimpan di Firebase Storage (${file.name})`
+          : result.mode === 'supabase'
+          ? `Tersimpan di Cloud Storage (${file.name})`
           : `Tersimpan di penyimpanan lokal (${file.name})`
       );
     } catch (err) {

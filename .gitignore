@@ -27,6 +27,8 @@ yarn-error.log*
 .env.test.local
 .env.production.local
 vercel-*.env
+firebase-service-account*.json
+*-firebase-adminsdk-*.json
 
 # Local fallback storage (jika belum hubungkan Supabase)
 /data/local-store.json

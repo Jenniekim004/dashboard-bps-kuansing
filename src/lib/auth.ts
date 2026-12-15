@@ -5,7 +5,7 @@ export const ADMIN_COOKIE_NAME = 'bps_admin_session';
 
 interface SessionPayload {
   user: string;
-  method: 'password' | 'supabase';
+  method: 'password' | 'firebase' | 'supabase';
   exp: number;
 }
 
@@ -30,7 +30,7 @@ function signPayload(data: string): string {
 
 export function createSessionToken(
   user: string,
-  method: 'password' | 'supabase',
+  method: 'password' | 'firebase' | 'supabase',
   ttlSeconds = 60 * 60 * 24 * 7
 ): string {
   const payload: SessionPayload = {
@@ -69,7 +69,7 @@ export function verifySessionToken(token: string | undefined): SessionPayload | 
 export async function getAdminSession(): Promise<{
   authenticated: boolean;
   user?: string;
-  method?: 'password' | 'supabase';
+  method?: 'password' | 'firebase' | 'supabase';
 }> {
   const cookieStore = await cookies();
   const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
@@ -83,7 +83,7 @@ export async function getAdminSession(): Promise<{
 }
 
 export async function requireAdmin(): Promise<
-  | { ok: true; user: string; method: 'password' | 'supabase' }
+  | { ok: true; user: string; method: 'password' | 'firebase' | 'supabase' }
   | { ok: false; status: number; error: string }
 > {
   const session = await getAdminSession();
