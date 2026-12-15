@@ -6,7 +6,7 @@ export interface UploadResult {
   fileName: string;
   mimeType: string;
   fileSize: number;
-  mode: 'firebase' | 'supabase' | 'local';
+  mode: 'firebase' | 'local';
   asset?: MediaAssetRecord;
 }
 
@@ -31,7 +31,7 @@ export async function uploadMediaFile(options: {
     onProgress,
   } = options;
 
-  onProgress?.(5);
+  onProgress?.(4);
 
   const signedRes = await fetch('/api/media/signed-upload', {
     method: 'POST',
@@ -45,46 +45,68 @@ export async function uploadMediaFile(options: {
 
   const signedJson = await signedRes.json();
   if (!signedRes.ok) {
-    throw new Error(signedJson.error || 'Gagal menyiapkan upload');
+    throw new Error(signedJson.error || 'Gagal menyiapkan upload ke Firebase');
   }
 
   let fileUrl = '';
   let storagePath = '';
-  let mode: 'firebase' | 'supabase' | 'local' = 'local';
+  let mode: 'firebase' | 'local' = 'local';
 
-  if (
-    (signedJson.mode === 'firebase' || signedJson.mode === 'supabase') &&
-    signedJson.signedUrl
-  ) {
-    mode = signedJson.mode;
+  if (signedJson.mode === 'firebase-storage' && signedJson.signedUrl) {
+    mode = 'firebase';
     await new Promise<void>((resolve, reject) => {
       const xhr = new XMLHttpRequest();
       xhr.open('PUT', signedJson.signedUrl, true);
       xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
-      if (mode === 'supabase') {
-        xhr.setRequestHeader('x-upsert', 'true');
-      }
       xhr.upload.onprogress = (ev) => {
         if (ev.lengthComputable) {
-          const pct = Math.min(92, Math.round((ev.loaded / ev.total) * 85) + 7);
+          const pct = Math.min(92, Math.round((ev.loaded / ev.total) * 86) + 6);
           onProgress?.(pct);
         }
       };
       xhr.onload = () => {
         if (xhr.status >= 200 && xhr.status < 300) resolve();
-        else
-          reject(
-            new Error(
-              `Upload ${mode === 'firebase' ? 'Firebase' : 'Supabase'} gagal (HTTP ${xhr.status})`
-            )
-          );
+        else reject(new Error(`Upload Firebase Storage gagal (HTTP ${xhr.status})`));
       };
-      xhr.onerror = () => reject(new Error('Koneksi terputus saat mengunggah media'));
+      xhr.onerror = () => reject(new Error('Koneksi terputus saat mengunggah ke Firebase Storage'));
       xhr.send(file);
     });
-
     fileUrl = signedJson.publicUrl;
     storagePath = signedJson.path;
+  } else if (signedJson.mode === 'firebase-chunk' && signedJson.uploadId) {
+    mode = 'firebase';
+    const chunkSize = Number(signedJson.chunkSize || 700 * 1024);
+    const totalChunks = Math.max(1, Math.ceil(file.size / chunkSize));
+    const uploadId = String(signedJson.uploadId);
+
+    for (let i = 0; i < totalChunks; i++) {
+      const slice = file.slice(i * chunkSize, Math.min(file.size, (i + 1) * chunkSize));
+      const res = await fetch('/api/media/firebase-chunk', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/octet-stream',
+          'x-upload-id': uploadId,
+          'x-chunk-index': String(i),
+          'x-total-chunks': String(totalChunks),
+          'x-chunk-size': String(chunkSize),
+          'x-file-name': encodeURIComponent(file.name),
+          'x-file-mime': file.type || 'application/octet-stream',
+          'x-file-size': String(file.size),
+        },
+        body: slice,
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json.error || `Upload bagian ${i + 1}/${totalChunks} gagal`);
+      }
+      const pct = Math.min(92, Math.round(((i + 1) / totalChunks) * 86) + 6);
+      onProgress?.(pct);
+
+      if (json.done) {
+        fileUrl = json.fileUrl;
+        storagePath = json.storagePath;
+      }
+    }
   } else {
     const formData = new FormData();
     formData.append('file', file);
@@ -93,13 +115,13 @@ export async function uploadMediaFile(options: {
     const uploadData = await new Promise<{
       fileUrl: string;
       storagePath: string;
-      mode: 'firebase' | 'supabase' | 'local';
+      mode: 'firebase' | 'local';
     }>((resolve, reject) => {
       const xhr = new XMLHttpRequest();
       xhr.open('POST', '/api/media/local-upload', true);
       xhr.upload.onprogress = (ev) => {
         if (ev.lengthComputable) {
-          const pct = Math.min(92, Math.round((ev.loaded / ev.total) * 85) + 7);
+          const pct = Math.min(92, Math.round((ev.loaded / ev.total) * 86) + 6);
           onProgress?.(pct);
         }
       };

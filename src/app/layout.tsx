@@ -4,7 +4,7 @@ import './globals.css';
 export const metadata: Metadata = {
   title: 'Dashboard Matriks Kegiatan Pegawai – BPS Kabupaten Kuantan Singingi 2026',
   description:
-    'Smart TV Dashboard & Admin CMS Badan Pusat Statistik Kabupaten Kuantan Singingi berbasis Next.js dan Supabase',
+    'Smart TV Dashboard & Admin CMS Badan Pusat Statistik Kabupaten Kuantan Singingi berbasis Next.js dan Firebase',
   icons: {
     icon: '/assets/images/logo-bps.png',
   },

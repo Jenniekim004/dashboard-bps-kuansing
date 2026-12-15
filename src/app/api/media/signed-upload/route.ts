@@ -1,8 +1,8 @@
 import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
-import { getAdminStorageBucket } from '@/lib/firebase-admin';
-import { getSupabaseAdminClient, getSupabaseBucket } from '@/lib/supabase';
+import { getAdminFirestore, getAdminStorageBucket } from '@/lib/firebase-admin';
+import { FIRESTORE_CHUNK_SIZE } from '@/lib/firebase-media';
 
 const FOLDER_MAP: Record<string, string> = {
   logo: 'branding',
@@ -39,13 +39,12 @@ export async function POST(req: Request) {
     const uniquePath = `${folder}/${Date.now()}-${cleanName}`;
     const contentType = body.contentType || 'application/octet-stream';
 
-    // 1. Coba Firebase Storage Signed Upload URL jika bucket aktif
+    // 1. Jika Firebase Storage bucket aktif (Blaze)
     const fbBucket = getAdminStorageBucket();
     if (fbBucket) {
       try {
         const [exists] = await fbBucket.exists();
         if (exists) {
-          const downloadToken = crypto.randomUUID();
           const file = fbBucket.file(uniquePath);
           const [signedUrl] = await file.getSignedUrl({
             version: 'v4',
@@ -53,49 +52,35 @@ export async function POST(req: Request) {
             expires: Date.now() + 15 * 60 * 1000,
             contentType,
           });
-          // Catatan: file akan dibuat publik setelah upload atau menggunakan endpoint Firebase Storage
           const encodedPath = encodeURIComponent(uniquePath);
           const publicUrl = `https://firebasestorage.googleapis.com/v0/b/${fbBucket.name}/o/${encodedPath}?alt=media`;
 
           return NextResponse.json({
-            mode: 'firebase',
+            mode: 'firebase-storage',
             bucket: fbBucket.name,
-            path: `firebase:${uniquePath}`,
-            token: downloadToken,
+            path: `firebase-storage:${uniquePath}`,
             signedUrl,
             publicUrl,
           });
         }
       } catch {
-        // Bucket Firebase belum aktif (mis. Spark plan) -> lanjut ke Supabase Storage hybrid / lokal
+        // Bucket Blaze belum aktif -> gunakan Firebase Firestore Chunks (100% Gratis!)
       }
     }
 
-    // 2. Hybrid Fallback: Supabase Storage Signed Upload URL (Gratis untuk file besar video/musik!)
-    const sbAdmin = getSupabaseAdminClient();
-    if (sbAdmin) {
-      const bucket = getSupabaseBucket();
-      const { data, error } = await sbAdmin.storage
-        .from(bucket)
-        .createSignedUploadUrl(uniquePath);
-
-      if (!error && data) {
-        const { data: pub } = sbAdmin.storage.from(bucket).getPublicUrl(uniquePath);
-        return NextResponse.json({
-          mode: 'supabase',
-          bucket,
-          path: uniquePath,
-          token: data.token,
-          signedUrl: data.signedUrl,
-          publicUrl: pub.publicUrl,
-        });
-      }
+    // 2. Firebase Firestore Chunk Upload (100% Murni Firebase & Gratis di Spark!)
+    if (getAdminFirestore()) {
+      return NextResponse.json({
+        mode: 'firebase-chunk',
+        uploadId: crypto.randomUUID(),
+        chunkSize: FIRESTORE_CHUNK_SIZE,
+      });
     }
 
     return NextResponse.json({ mode: 'local' });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Gagal menyiapkan upload' },
+      { error: err instanceof Error ? err.message : 'Gagal menyiapkan upload Firebase' },
       { status: 500 }
     );
   }

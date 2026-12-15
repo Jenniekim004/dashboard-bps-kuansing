@@ -22,7 +22,7 @@ import { VisualCanvasEditor } from './VisualCanvasEditor';
 import { SlidesManager } from './SlidesManager';
 import { AudioManager } from './AudioManager';
 import { ThemeCustomizer } from './ThemeCustomizer';
-import { SettingsAndSupabase } from './SettingsAndSupabase';
+import { SettingsAndFirebase } from './SettingsAndFirebase';
 
 interface AdminDashboardProps {
   initialAuthenticated: boolean;
@@ -117,7 +117,7 @@ export function AdminDashboard({
             </div>
             <h1 className="text-2xl font-black text-slate-900">Panel Admin TV Dashboard</h1>
             <p className="text-xs text-slate-500">
-              Kelola slide, unggah video/foto/musik ke Firebase & Cloud Storage, dan ubah warna, ukuran & border layar TV
+              Kelola slide, unggah video/foto/musik ke Firebase, dan ubah warna, ukuran & border layar TV
             </p>
           </div>
 
@@ -260,17 +260,11 @@ export function AdminDashboard({
               className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
                 bundle.storageMode === 'firebase'
                   ? 'bg-emerald-950/50 text-emerald-100 border border-emerald-300/50'
-                  : bundle.storageMode === 'supabase'
-                  ? 'bg-sky-950/40 text-sky-100 border border-sky-300/40'
                   : 'bg-amber-950/40 text-amber-100 border border-amber-300/40'
               }`}
             >
               <Database className="h-3.5 w-3.5" />
-              {bundle.storageMode === 'firebase'
-                ? '🔥 Firebase Connected'
-                : bundle.storageMode === 'supabase'
-                ? 'Supabase Active (Siap Migrasi Firebase)'
-                : 'Mode Lokal'}
+              {bundle.storageMode === 'firebase' ? '🔥 Firebase Connected' : 'Mode Lokal'}
             </span>
 
             <button
@@ -332,13 +326,12 @@ export function AdminDashboard({
 
       {/* MAIN CONTENT */}
       <main className="mx-auto max-w-7xl px-4 py-6">
-        {(bundle.firebaseError || bundle.supabaseError) && (
+        {bundle.firebaseError && (
           <div className="mb-5 flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-900 shadow-xs">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
             <div>
-              <div className="font-bold">Info Koneksi Database:</div>
-              {bundle.firebaseError && <div className="mt-0.5 font-normal">{bundle.firebaseError}</div>}
-              {bundle.supabaseError && <div className="mt-0.5 font-normal">{bundle.supabaseError}</div>}
+              <div className="font-bold">Info Koneksi Firebase:</div>
+              <div className="mt-0.5 font-normal">{bundle.firebaseError}</div>
             </div>
           </div>
         )}
@@ -355,7 +348,7 @@ export function AdminDashboard({
           <ThemeCustomizer bundle={bundle} onBundleChange={setBundle} onNotify={notify} />
         )}
         {activeTab === 'settings' && (
-          <SettingsAndSupabase bundle={bundle} onBundleChange={setBundle} onNotify={notify} />
+          <SettingsAndFirebase bundle={bundle} onBundleChange={setBundle} onNotify={notify} />
         )}
       </main>
     </div>

@@ -25,7 +25,7 @@ export function FileUploader({
   value = '',
   label,
   placeholder = 'Atau tempel URL langsung (https://... atau /assets/...)',
-  buttonText = 'Upload ke Supabase',
+  buttonText = 'Upload ke Firebase',
   metadata,
   registerInLibrary = true,
   showUrlInput = true,
@@ -59,9 +59,7 @@ export function FileUploader({
       onUploaded(result);
       setDoneMsg(
         result.mode === 'firebase'
-          ? `Tersimpan di Firebase Storage (${file.name})`
-          : result.mode === 'supabase'
-          ? `Tersimpan di Cloud Storage (${file.name})`
+          ? `🔥 Tersimpan di Firebase (${file.name})`
           : `Tersimpan di penyimpanan lokal (${file.name})`
       );
     } catch (err) {

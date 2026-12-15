@@ -384,7 +384,7 @@ export function VisualCanvasEditor({
 
       setDirtySettings(false);
       setDirtySlides({});
-      onNotify('✅ Semua perubahan tampilan & posisi tersimpan ke Supabase! Layar TV langsung berubah.');
+      onNotify('✅ Semua perubahan tampilan & posisi tersimpan ke Firebase! Layar TV langsung berubah.');
     } catch (err) {
       onNotify(err instanceof Error ? err.message : 'Gagal menyimpan perubahan', 'err');
     } finally {
@@ -1696,7 +1696,7 @@ export function VisualCanvasEditor({
           <div className="flex flex-wrap items-center gap-2">
             {uploading && (
               <span className="inline-flex items-center gap-1.5 rounded-lg bg-orange-100 px-3 py-1.5 text-xs font-bold text-orange-800">
-                <Loader2 className="h-3.5 w-3.5 animate-spin" /> Mengunggah ke Supabase...
+                <Loader2 className="h-3.5 w-3.5 animate-spin" /> Mengunggah ke Firebase...
               </span>
             )}
             <button
@@ -2036,7 +2036,7 @@ export function VisualCanvasEditor({
                         </div>
                         <div className="sync-status">
                           <span className="dot-sync ok" />
-                          <span>Terhubung Supabase & Spreadsheet</span>
+                          <span>Terhubung Firebase & Spreadsheet</span>
                         </div>
                       </div>
                     </>

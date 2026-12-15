@@ -376,7 +376,7 @@ export function SlidesManager({ bundle, onBundleChange, onNotify }: SlidesManage
                   <h2 className="text-lg font-bold text-slate-900">{selectedSlide.title}</h2>
                 </div>
                 <p className="text-xs text-slate-500">
-                  Edit konten, upload gambar/video ke Supabase, lalu klik Simpan Slide
+                  Edit konten, upload gambar/video ke Firebase, lalu klik Simpan Slide
                 </p>
               </div>
               <button
@@ -1147,7 +1147,7 @@ export function SlidesManager({ bundle, onBundleChange, onNotify }: SlidesManage
                             accept={item.type === 'video' ? 'video/mp4,video/webm,video/quicktime' : 'image/*'}
                             value={item.url}
                             label={item.label}
-                            buttonText={item.type === 'video' ? 'Upload Video ke Supabase' : 'Upload Foto ke Supabase'}
+                            buttonText={item.type === 'video' ? 'Upload Video ke Firebase' : 'Upload Foto ke Firebase'}
                             onUrlChange={(url) => updateItem(idx, { url })}
                             onUploaded={(res) => updateItem(idx, { url: res.fileUrl })}
                           />
@@ -1242,7 +1242,7 @@ export function SlidesManager({ bundle, onBundleChange, onNotify }: SlidesManage
                       <div className="flex items-center gap-2">
                         <Calendar className="h-4 w-4 text-emerald-700" />
                         <h4 className="text-sm font-bold text-emerald-900">
-                          Jadwal Petugas Azan (Tersimpan di Supabase)
+                          Jadwal Petugas Azan (Tersimpan di Firebase)
                         </h4>
                       </div>
                       <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
@@ -1376,7 +1376,7 @@ export function SlidesManager({ bundle, onBundleChange, onNotify }: SlidesManage
                           accept={c.layout === 'video-full' ? 'video/*' : 'image/*,video/*'}
                           value={c.mediaUrl || ''}
                           label={c.heading || selectedSlide.title}
-                          buttonText="Upload Media ke Supabase"
+                          buttonText="Upload Media ke Firebase"
                           onUrlChange={(url) => patchContent({ mediaUrl: url })}
                           onUploaded={(res) => patchContent({ mediaUrl: res.fileUrl })}
                         />

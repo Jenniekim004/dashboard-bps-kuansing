@@ -1,10 +1,9 @@
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
-import { getAdminStorageBucket } from '@/lib/firebase-admin';
-import { getSupabaseAdminClient, getSupabaseBucket } from '@/lib/supabase';
+import { isFirebaseAdminConfigured } from '@/lib/firebase-admin';
+import { saveBufferToFirebaseMedia } from '@/lib/firebase-media';
 
 const FOLDER_MAP: Record<string, string> = {
   logo: 'branding',
@@ -37,81 +36,44 @@ export async function POST(req: Request) {
     }
 
     const folder = FOLDER_MAP[category] || 'uploads';
-    const cleanName = file.name
-      .replace(/[^a-zA-Z0-9._-]/g, '_')
-      .replace(/_+/g, '_');
-    const uniqueName = `${Date.now()}-${cleanName}`;
-    const relPath = `${folder}/${uniqueName}`;
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    // 1. Coba Firebase Storage
-    const fbBucket = getAdminStorageBucket();
-    if (fbBucket) {
-      try {
-        const [exists] = await fbBucket.exists();
-        if (exists) {
-          const token = crypto.randomUUID();
-          await fbBucket.file(relPath).save(buffer, {
-            metadata: {
-              contentType: file.type || 'application/octet-stream',
-              metadata: { firebaseStorageDownloadTokens: token },
-            },
-          });
-          const encoded = encodeURIComponent(relPath);
-          const publicUrl = `https://firebasestorage.googleapis.com/v0/b/${fbBucket.name}/o/${encoded}?alt=media&token=${token}`;
-          return NextResponse.json({
-            ok: true,
-            mode: 'firebase',
-            fileUrl: publicUrl,
-            storagePath: `firebase:${relPath}`,
-            fileName: file.name,
-            mimeType: file.type,
-            fileSize: file.size,
-          });
-        }
-      } catch {
-        // Fallback ke Supabase Storage / Lokal
-      }
-    }
-
-    // 2. Hybrid Fallback: Supabase Storage
-    const sbAdmin = getSupabaseAdminClient();
-    if (sbAdmin) {
-      const bucket = getSupabaseBucket();
-      const { error } = await sbAdmin.storage.from(bucket).upload(relPath, buffer, {
-        contentType: file.type || 'application/octet-stream',
-        upsert: true,
+    // Simpan 100% ke Firebase (Firebase Storage jika Blaze, atau Firestore Chunks jika Spark)
+    if (isFirebaseAdminConfigured()) {
+      const saved = await saveBufferToFirebaseMedia({
+        buffer,
+        fileName: file.name,
+        mimeType: file.type || 'application/octet-stream',
+        folder,
       });
-      if (!error) {
-        const { data } = sbAdmin.storage.from(bucket).getPublicUrl(relPath);
-        return NextResponse.json({
-          ok: true,
-          mode: 'supabase',
-          fileUrl: data.publicUrl,
-          storagePath: relPath,
-          fileName: file.name,
-          mimeType: file.type,
-          fileSize: file.size,
-        });
-      }
+      return NextResponse.json({
+        ok: true,
+        mode: 'firebase',
+        fileUrl: saved.fileUrl,
+        storagePath: saved.storagePath,
+        fileName: file.name,
+        mimeType: file.type,
+        fileSize: file.size,
+      });
     }
 
     if (process.env.VERCEL === '1') {
       return NextResponse.json(
         {
           error:
-            'Upload file di Vercel membutuhkan Firebase Storage (Blaze) atau Supabase Storage (SUPABASE_SERVICE_ROLE_KEY) di Vercel Environment Variables.',
+            'Upload file di Vercel membutuhkan FIREBASE_SERVICE_ACCOUNT_JSON di Vercel → Settings → Environment Variables.',
         },
         { status: 400 }
       );
     }
 
-    // 3. Fallback penyimpanan lokal (public/uploads/...)
+    const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').replace(/_+/g, '_');
+    const uniqueName = `${Date.now()}-${cleanName}`;
+    const relPath = `${folder}/${uniqueName}`;
     const destDir = path.join(process.cwd(), 'public', 'uploads', folder);
     fs.mkdirSync(destDir, { recursive: true });
-    const destPath = path.join(destDir, uniqueName);
-    fs.writeFileSync(destPath, buffer);
+    fs.writeFileSync(path.join(destDir, uniqueName), buffer);
 
     return NextResponse.json({
       ok: true,
@@ -124,7 +86,7 @@ export async function POST(req: Request) {
     });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Gagal mengunggah file' },
+      { error: err instanceof Error ? err.message : 'Gagal mengunggah file ke Firebase' },
       { status: 500 }
     );
   }

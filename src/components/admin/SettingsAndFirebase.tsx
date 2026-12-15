@@ -9,7 +9,6 @@ import {
   Download,
   FolderOpen,
   Globe,
-  RefreshCw,
   Save,
   Trash2,
   Upload,
@@ -17,20 +16,19 @@ import {
 import type { DashboardBundle, MediaAssetRecord } from '@/types/dashboard';
 import { FileUploader } from './FileUploader';
 
-interface SettingsAndSupabaseProps {
+interface SettingsAndFirebaseProps {
   bundle: DashboardBundle;
   onBundleChange: (next: DashboardBundle) => void;
   onNotify: (msg: string, type?: 'ok' | 'err') => void;
 }
 
-export function SettingsAndSupabase({
+export function SettingsAndFirebase({
   bundle,
   onBundleChange,
   onNotify,
-}: SettingsAndSupabaseProps) {
+}: SettingsAndFirebaseProps) {
   const [saving, setSaving] = useState(false);
-  const [seeding, setSeeding] = useState(false);
-  const [migratingFb, setMigratingFb] = useState(false);
+  const [syncingMedia, setSyncingMedia] = useState(false);
   const [mediaFilter, setMediaFilter] = useState<string>('all');
 
   const patchIdentity = (patch: Partial<DashboardBundle['identity']>) => {
@@ -60,7 +58,7 @@ export function SettingsAndSupabase({
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Gagal menyimpan');
       onBundleChange(json.bundle);
-      onNotify('Identitas, integrasi Spreadsheet, & pengaturan jadwal berhasil disimpan!');
+      onNotify('Identitas, integrasi Spreadsheet, & pengaturan jadwal berhasil disimpan ke Firebase!');
     } catch (err) {
       onNotify(err instanceof Error ? err.message : 'Gagal menyimpan', 'err');
     } finally {
@@ -68,58 +66,18 @@ export function SettingsAndSupabase({
     }
   };
 
-  const handleMigrateToFirebase = async (copyFilesToFirebaseStorage: boolean) => {
-    setMigratingFb(true);
+  const handleSyncMediaToFirebase = async () => {
+    setSyncingMedia(true);
     try {
-      const res = await fetch('/api/admin/migrate-to-firebase', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ source: 'supabase', copyFilesToFirebaseStorage }),
-      });
+      const res = await fetch('/api/admin/seed-firebase', { method: 'POST' });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Gagal migrasi ke Firebase');
+      if (!res.ok) throw new Error(json.error || 'Gagal sinkronisasi media ke Firebase');
       if (json.bundle) onBundleChange(json.bundle);
-      onNotify(
-        `🔥 Migrasi ke Firebase Firestore sukses! (${json.slidesCount} slide, ${json.mediaCount} media, ${json.azanCount} jadwal azan${json.storageCopied ? `, ${json.storageCopied} file disalin ke Firebase Storage` : ''})`
-      );
-      if (json.storageSkippedNote) {
-        alert(json.storageSkippedNote);
-      }
+      onNotify(`🔥 Sinkronisasi selesai! ${json.migratedCount} file media dipindahkan ke Firebase.`);
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Gagal migrasi ke Firebase', 'err');
+      onNotify(err instanceof Error ? err.message : 'Gagal sinkronisasi media', 'err');
     } finally {
-      setMigratingFb(false);
-    }
-  };
-
-  const handleSeedSupabase = async (uploadLocalAssets: boolean) => {
-    if (
-      uploadLocalAssets &&
-      !confirm(
-        'Ini akan mengunggah seluruh file media lokal di public/assets/ (gambar, video, musik, azan, panggilan) ke Supabase Storage dan memperbarui URL di database. Lanjutkan?'
-      )
-    ) {
-      return;
-    }
-    setSeeding(true);
-    try {
-      const res = await fetch('/api/admin/seed-supabase', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ uploadLocalAssets }),
-      });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Gagal sinkronisasi ke Supabase');
-      if (json.bundle) onBundleChange(json.bundle);
-      onNotify(
-        uploadLocalAssets
-          ? `Sinkronisasi berhasil! ${json.uploadedCount} file lokal diunggah ke Supabase Storage.`
-          : 'Semua tabel konfigurasi berhasil disinkronkan ke Supabase!'
-      );
-    } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Gagal sinkronisasi Supabase', 'err');
-    } finally {
-      setSeeding(false);
+      setSyncingMedia(false);
     }
   };
 
@@ -148,7 +106,7 @@ export function SettingsAndSupabase({
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Gagal mengimpor backup');
       onBundleChange(json.bundle);
-      onNotify('Backup konfigurasi berhasil dipulihkan!');
+      onNotify('Backup konfigurasi berhasil dipulihkan ke Firebase!');
     } catch (err) {
       onNotify(err instanceof Error ? err.message : 'File backup tidak valid', 'err');
     } finally {
@@ -157,7 +115,7 @@ export function SettingsAndSupabase({
   };
 
   const handleDeleteMedia = async (item: MediaAssetRecord) => {
-    if (!confirm(`Hapus media "${item.title}"?`)) return;
+    if (!confirm(`Hapus media "${item.title}" dari Firebase?`)) return;
     try {
       const res = await fetch(`/api/media/${encodeURIComponent(item.id)}`, { method: 'DELETE' });
       if (!res.ok) throw new Error('Gagal menghapus media');
@@ -165,7 +123,7 @@ export function SettingsAndSupabase({
         ...bundle,
         mediaAssets: bundle.mediaAssets.filter((m) => m.id !== item.id),
       });
-      onNotify(`Media "${item.title}" dihapus.`);
+      onNotify(`Media "${item.title}" dihapus dari Firebase.`);
     } catch (err) {
       onNotify(err instanceof Error ? err.message : 'Gagal menghapus', 'err');
     }
@@ -178,19 +136,19 @@ export function SettingsAndSupabase({
 
   return (
     <div className="space-y-6">
-      {/* STATUS FIREBASE FIRESTORE (PRIMARY) & MIGRASI 1-KLIK */}
+      {/* STATUS FIREBASE (100% DATABASE + MEDIA) */}
       <div className="rounded-2xl border-2 border-orange-300 bg-gradient-to-br from-orange-50/80 via-white to-amber-50/70 p-5 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <Database
               className={`h-6 w-6 ${
-                bundle.storageMode === 'firebase' ? 'text-emerald-600' : 'text-orange-600'
+                bundle.storageMode === 'firebase' ? 'text-emerald-600' : 'text-amber-500'
               }`}
             />
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-base font-black text-slate-900">
-                  🔥 Database Utama: Firebase Firestore ({bundle.firebaseProjectId || 'sijalur-91971'})
+                  🔥 Firebase Cloud ({bundle.firebaseProjectId || 'sijalur-91971'})
                 </h2>
                 <span
                   className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
@@ -199,13 +157,11 @@ export function SettingsAndSupabase({
                       : 'bg-amber-100 text-amber-800'
                   }`}
                 >
-                  {bundle.storageMode === 'firebase'
-                    ? '✅ Aktif (Firebase Firestore)'
-                    : '⏳ Menunggu Aktivasi Firestore'}
+                  {bundle.storageMode === 'firebase' ? '✅ Terhubung Firebase' : '⚠️ Mode Lokal'}
                 </span>
               </div>
               <p className="text-xs text-slate-600">
-                Memindahkan seluruh isi database (Pengaturan, 7+ Slide, 27 Media & Jadwal Azan) ke Cloud Firestore proyek Firebase Anda.
+                100% seluruh database (pengaturan, slide, jadwal azan) dan file media (lagu MP3, video MP4, gambar, poster, infografis) tersimpan langsung di Firebase.
               </p>
             </div>
           </div>
@@ -213,104 +169,13 @@ export function SettingsAndSupabase({
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              disabled={migratingFb}
-              onClick={() => handleMigrateToFirebase(false)}
+              disabled={syncingMedia}
+              onClick={handleSyncMediaToFirebase}
               className="inline-flex items-center gap-1.5 rounded-xl bg-orange-600 px-4 py-2 text-xs font-extrabold text-white shadow-sm hover:bg-orange-700 disabled:opacity-50 cursor-pointer"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${migratingFb ? 'animate-spin' : ''}`} />
-              {migratingFb ? 'Memindahkan...' : '🔥 Migrasi Database Supabase → Firebase'}
-            </button>
-            <button
-              type="button"
-              disabled={migratingFb}
-              onClick={() => handleMigrateToFirebase(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-orange-600 bg-white px-3.5 py-2 text-xs font-bold text-orange-700 hover:bg-orange-50 disabled:opacity-50 cursor-pointer"
-            >
               <CloudUpload className="h-3.5 w-3.5" />
-              Migrasi + Salin File ke Firebase Storage
+              {syncingMedia ? 'Menyinkronkan...' : '🔥 Pastikan Semua File Tersimpan di Firebase'}
             </button>
-          </div>
-        </div>
-
-        <div className="rounded-xl bg-slate-900 p-4 text-xs text-slate-200 font-mono space-y-1 overflow-x-auto">
-          <div className="text-orange-400 font-bold mb-1">
-            # Env Variables Firebase untuk .env.local & Vercel:
-          </div>
-          <div>NEXT_PUBLIC_FIREBASE_API_KEY=AIzaSyD_tkE9sgaQQ-1OUMH9RhwRxra6ohcJnUU</div>
-          <div>NEXT_PUBLIC_FIREBASE_PROJECT_ID=sijalur-91971</div>
-          <div>FIREBASE_CLIENT_EMAIL=&lt;client_email dari Service Account JSON&gt;</div>
-          <div>FIREBASE_PRIVATE_KEY=&lt;private_key dari Service Account JSON&gt;</div>
-          <div className="pt-1.5 text-emerald-300">
-            → Aktifkan Firestore di Firebase Console → Build → Firestore Database → Create database (Gratis paket Spark!).
-          </div>
-        </div>
-      </div>
-
-      {/* STATUS SUPABASE (HYBRID STORAGE & BACKUP) */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <Database
-              className={`h-6 w-6 ${
-                bundle.storageMode === 'supabase' ? 'text-emerald-600' : 'text-amber-500'
-              }`}
-            />
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-slate-900">
-                  Koneksi Database & Storage Supabase
-                </h2>
-                <span
-                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                    bundle.storageMode === 'supabase'
-                      ? 'bg-emerald-100 text-emerald-800'
-                      : 'bg-amber-100 text-amber-800'
-                  }`}
-                >
-                  {bundle.storageMode === 'supabase'
-                    ? '✅ Terhubung Supabase'
-                    : '⚠️ Mode Penyimpanan Lokal'}
-                </span>
-              </div>
-              <p className="text-xs text-slate-500">
-                Semua lagu/musik, gambar, infografis, poster, video, pengaturan warna/border & jadwal azan tersimpan otomatis di Supabase.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              disabled={seeding}
-              onClick={() => handleSeedSupabase(false)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-600 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 disabled:opacity-50 cursor-pointer"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${seeding ? 'animate-spin' : ''}`} />
-              Sinkronkan Tabel ke Supabase
-            </button>
-            <button
-              type="button"
-              disabled={seeding}
-              onClick={() => handleSeedSupabase(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
-            >
-              <CloudUpload className="h-3.5 w-3.5" />
-              {seeding ? 'Mengunggah...' : 'Migrasi Semua Aset Lokal ke Supabase Storage'}
-            </button>
-          </div>
-        </div>
-
-        <div className="rounded-xl bg-slate-900 p-4 text-xs text-slate-200 font-mono space-y-1 overflow-x-auto">
-          <div className="text-emerald-400 font-bold mb-1">
-            # Variabel yang wajib diisi di .env.local (dan Vercel Environment Variables):
-          </div>
-          <div>NEXT_PUBLIC_SUPABASE_URL=https://&lt;project-ref&gt;.supabase.co</div>
-          <div>NEXT_PUBLIC_SUPABASE_ANON_KEY=&lt;anon_or_publishable_key&gt;</div>
-          <div>SUPABASE_SERVICE_ROLE_KEY=&lt;service_role_or_secret_key&gt;</div>
-          <div>NEXT_PUBLIC_SUPABASE_BUCKET=dashboard-media</div>
-          <div>ADMIN_PASSWORD=&lt;password_login_admin&gt;</div>
-          <div className="pt-2 text-amber-300">
-            → Jalankan file <b>supabase/schema.sql</b> di Supabase SQL Editor untuk membuat 4 tabel + bucket Storage otomatis!
           </div>
         </div>
 
@@ -396,7 +261,7 @@ export function SettingsAndSupabase({
               accept="image/*"
               value={bundle.identity.logoUrl}
               label="Logo BPS"
-              buttonText="Upload Logo Baru"
+              buttonText="Upload Logo ke Firebase"
               onUrlChange={(url) => patchIdentity({ logoUrl: url })}
               onUploaded={(res) => patchIdentity({ logoUrl: res.fileUrl })}
             />
@@ -424,7 +289,7 @@ export function SettingsAndSupabase({
               accept="image/*"
               value={bundle.identity.kepalaPhotoUrl}
               label="Foto Kepala BPS"
-              buttonText="Upload Foto Kepala"
+              buttonText="Upload Foto Kepala ke Firebase"
               onUrlChange={(url) => patchIdentity({ kepalaPhotoUrl: url })}
               onUploaded={(res) => patchIdentity({ kepalaPhotoUrl: res.fileUrl })}
             />
@@ -573,9 +438,9 @@ export function SettingsAndSupabase({
             <FolderOpen className="h-5 w-5 text-orange-600" />
             <div>
               <h3 className="text-base font-bold text-slate-900">
-                Pustaka Media Supabase ({bundle.mediaAssets.length} file)
+                Pustaka Media Firebase ({bundle.mediaAssets.length} file)
               </h3>
-              <p className="text-xs text-slate-500">Daftar seluruh file gambar, video, musik & audio yang tercatat</p>
+              <p className="text-xs text-slate-500">Daftar seluruh file gambar, video, musik & audio yang tersimpan di Firebase</p>
             </div>
           </div>
           <select
@@ -606,13 +471,9 @@ export function SettingsAndSupabase({
                   <span className="rounded bg-orange-100 px-2 py-0.5 text-[10px] font-bold uppercase text-orange-800">
                     {m.category}
                   </span>
-                  {m.storagePath ? (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700">
-                      <CheckCircle2 className="h-3 w-3" /> Supabase
-                    </span>
-                  ) : (
-                    <span className="text-[10px] font-semibold text-slate-400">Lokal</span>
-                  )}
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700">
+                    <CheckCircle2 className="h-3 w-3 text-emerald-600" /> 🔥 Firebase
+                  </span>
                 </div>
                 <div className="mt-1.5 truncate text-xs font-bold text-slate-800">{m.title || m.fileName}</div>
                 <div className="truncate text-[11px] text-slate-500">{m.fileUrl}</div>

@@ -155,8 +155,8 @@ export function AudioManager({ bundle, onBundleChange, onNotify }: AudioManagerP
                 </span>
               )}
               {item.storagePath && (
-                <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">
-                  Supabase
+                <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                  🔥 Firebase
                 </span>
               )}
             </div>
@@ -326,7 +326,7 @@ export function AudioManager({ bundle, onBundleChange, onNotify }: AudioManagerP
             category="music_biasa"
             accept="audio/*"
             showUrlInput={false}
-            buttonText="Upload Lagu MP3/M4A ke Supabase"
+            buttonText="Upload Lagu MP3/M4A ke Firebase"
             onUploaded={(res) => appendAsset(res.asset)}
           />
           {renderTrackList(byCat('music_biasa'), 'Belum ada lagu latar hari biasa.')}
@@ -344,7 +344,7 @@ export function AudioManager({ bundle, onBundleChange, onNotify }: AudioManagerP
             category="music_jumat"
             accept="audio/*"
             showUrlInput={false}
-            buttonText="Upload Lagu Jumat ke Supabase"
+            buttonText="Upload Lagu Jumat ke Firebase"
             onUploaded={(res) => appendAsset(res.asset)}
           />
           {renderTrackList(byCat('music_jumat'), 'Belum ada lagu khusus Jumat.')}
