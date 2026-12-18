@@ -19,6 +19,20 @@ import {
   HARI,
 } from '@/lib/fallback-matrix';
 import { buildThemeCssVars } from '@/lib/theme-vars';
+import {
+  collectUrls,
+  getCachedUrl,
+  getMediaCacheMap,
+  getMediaCacheStats,
+  isCacheableUrl,
+  priorityForUrl,
+  replaceUrls,
+  subscribeMediaCache,
+  syncMediaCache,
+  type MediaCacheJob,
+  type MediaCacheStats,
+  type MediaPriority,
+} from '@/lib/media-cache';
 import { getFirebaseClientDb } from '@/lib/firebase';
 import { collection, doc, onSnapshot } from 'firebase/firestore';
 import {
@@ -111,8 +125,51 @@ interface CallQueueItem {
   isAnn?: boolean;
 }
 
+const EMPTY_ROWS: MatrixRowTuple[] = [];
+const EMPTY_DAYS: number[] = [];
+const VIDEO_EXT = /\.(mp4|m4v|webm|ogv|mov)(\?|$)/i;
+
+/** Jatah RAM minimum untuk menyimpan seluruh aset (MB). Nilai admin `ramMaxMb` dipakai bila lebih besar. */
+const MIN_RAM_BUDGET_MB = 400;
+
 export function TvDashboard({ initialBundle }: { initialBundle: DashboardBundle }) {
-  const [bundle, setBundle] = useState<DashboardBundle>(initialBundle);
+  // `rawBundle` = data apa adanya dari server. `bundle` = data yang URL medianya sudah
+  // diganti dengan blob: URL dari RAM begitu aset selesai diunduh.
+  const [rawBundle, setRawBundle] = useState<DashboardBundle>(initialBundle);
+  const rawBundleRef = useRef<DashboardBundle>(initialBundle);
+  const lastBundleSigRef = useRef('');
+  const [cacheVer, setCacheVer] = useState(0);
+  const [cacheStats, setCacheStats] = useState<MediaCacheStats>(() => getMediaCacheStats());
+
+  useEffect(() => {
+    rawBundleRef.current = rawBundle;
+  }, [rawBundle]);
+
+  const bundle = useMemo<DashboardBundle>(() => {
+    void cacheVer;
+    const map = getMediaCacheMap();
+    if (map.size === 0) return rawBundle;
+    return {
+      ...rawBundle,
+      identity: replaceUrls(rawBundle.identity, map),
+      theme: replaceUrls(rawBundle.theme, map),
+      slides: rawBundle.slides.map((s) => {
+        // Slide video: URL di-resolve saat dimuat (lihat loadVideoItem), jadi isinya tidak diubah.
+        if (s.type === 'video') {
+          return { ...s, styleOverride: replaceUrls(s.styleOverride, map) };
+        }
+        const next = replaceUrls(s, map);
+        if (next !== s && s.type === 'custom') {
+          const orig = (s.content || {}) as { mediaUrl?: string };
+          if (orig.mediaUrl && map.has(orig.mediaUrl) && VIDEO_EXT.test(orig.mediaUrl)) {
+            return { ...next, content: { ...next.content, mediaIsVideo: true } };
+          }
+        }
+        return next;
+      }),
+    };
+  }, [rawBundle, cacheVer]);
+
   const bundleRef = useRef<DashboardBundle>(initialBundle);
   useEffect(() => {
     bundleRef.current = bundle;
@@ -298,7 +355,11 @@ export function TvDashboard({ initialBundle }: { initialBundle: DashboardBundle 
       if (!res.ok) return;
       const next = (await res.json()) as DashboardBundle;
       if (next && next.slides) {
-        setBundle(next);
+        // Abaikan bila isi tidak berubah -> tidak ada re-render / reset animasi tiap 45 detik.
+        const sig = JSON.stringify({ ...next, updatedAt: '' });
+        if (sig === lastBundleSigRef.current) return;
+        lastBundleSigRef.current = sig;
+        setRawBundle(next);
         focusCurrentMonthRef.current = next.playback.focusCurrentMonth;
       }
     } catch {}
@@ -447,11 +508,78 @@ export function TvDashboard({ initialBundle }: { initialBundle: DashboardBundle 
     return assets.filter((m) => m.category === 'music_biasa').map((m) => m.fileUrl);
   }, []);
 
+  /* ---- PRELOAD SEMUA ASET KE RAM ---- */
+  const syncCache = useCallback(() => {
+    const raw = rawBundleRef.current;
+    const jobs: MediaCacheJob[] = [];
+    const add = (node: unknown, pr: MediaPriority) => {
+      const set = new Set<string>();
+      collectUrls(node, set);
+      set.forEach((u) => jobs.push({ url: u, priority: priorityForUrl(u, pr) }));
+    };
+
+    add(raw.identity, 0);
+    add(raw.theme, 0);
+    raw.slides
+      .filter((s) => s.enabled)
+      .forEach((s) => {
+        add(s.content, 0);
+        add(s.styleOverride, 0);
+      });
+
+    const todayTracks = new Set(getTracksForToday());
+    for (const a of raw.mediaAssets) {
+      if (!a.isActive || !isCacheableUrl(a.fileUrl)) continue;
+      const cat = a.category;
+      if (cat === 'music_biasa' || cat === 'music_jumat' || cat === 'music_hari') {
+        jobs.push({ url: a.fileUrl, priority: todayTracks.has(a.fileUrl) ? 3 : 4 });
+      } else if (cat === 'azan_zuhur' || cat === 'azan_ashar' || cat === 'panggilan' || cat === 'pengumuman') {
+        jobs.push({ url: a.fileUrl, priority: 2 });
+      } else if (cat === 'video') {
+        jobs.push({ url: a.fileUrl, priority: 1 });
+      } else {
+        jobs.push({ url: a.fileUrl, priority: priorityForUrl(a.fileUrl, 0) });
+      }
+    }
+
+    // Berkas bawaan (fallback) yang dipakai bila belum ada aset khusus
+    const hasAzan = (c: string) => raw.mediaAssets.some((m) => m.category === c && m.isActive);
+    if (!hasAzan('azan_zuhur')) jobs.push({ url: '/assets/audio/azan/AZAN_SOUND_ZUHUR.mp3', priority: 2 });
+    if (!hasAzan('azan_ashar')) jobs.push({ url: '/assets/audio/azan/AZAN_SOUND_ASHAR.mp3', priority: 2 });
+    if (!raw.mediaAssets.some((m) => m.category === 'panggilan' && m.isActive)) {
+      jobs.push({ url: '/assets/audio/panggilan/panggilan%20pegawai.mp3', priority: 2 });
+    }
+
+    const budget = Math.max(raw.playback.ramMaxMb || 0, MIN_RAM_BUDGET_MB);
+    syncMediaCache(jobs, budget);
+  }, [getTracksForToday]);
+
+  useEffect(() => {
+    syncCache();
+  }, [rawBundle, syncCache]);
+
+  useEffect(() => {
+    let raf = 0;
+    const unsub = subscribeMediaCache(() => {
+      // gabungkan beberapa selesai-unduh dalam satu render
+      if (raf) return;
+      raf = window.setTimeout(() => {
+        raf = 0;
+        setCacheVer((v) => v + 1);
+        setCacheStats(getMediaCacheStats());
+      }, 400);
+    });
+    return () => {
+      unsub();
+      if (raf) clearTimeout(raf);
+    };
+  }, []);
+
   const playBgm = useCallback(() => {
     const bgm = bgmRef.current;
     if (!bgm || azanLockRef.current || callBusyRef.current) return;
     if (!bgm.getAttribute('src') && trackListRef.current.length > 0) {
-      bgm.src = trackListRef.current[trackIdxRef.current] || trackListRef.current[0];
+      bgm.src = getCachedUrl(trackListRef.current[trackIdxRef.current] || trackListRef.current[0]);
     }
     if (!bgm.getAttribute('src')) return;
     musicIntentRef.current = true;
@@ -502,10 +630,11 @@ export function TvDashboard({ initialBundle }: { initialBundle: DashboardBundle 
         return;
       }
 
-      bgm.src = trackListRef.current[0];
+      bgm.src = getCachedUrl(trackListRef.current[0]);
+      syncCache();
       if (wasPlaying) playBgm();
     },
-    [getTracksForToday, playBgm, updateBgmStatus]
+    [getTracksForToday, playBgm, syncCache, updateBgmStatus]
   );
 
   // Sync tracks whenever bundle.mediaAssets updates
@@ -567,7 +696,7 @@ export function TvDashboard({ initialBundle }: { initialBundle: DashboardBundle 
     callGapSecRef.current = item.gapSec ?? 1.5;
     callMaxSecRef.current = item.maxSec || 90;
 
-    callEl.src = item.urls[0];
+    callEl.src = getCachedUrl(item.urls[0]);
     callEl.play().catch(() => finishCall(true));
     if (callTimerRef.current) clearTimeout(callTimerRef.current);
     callTimerRef.current = setTimeout(() => {
@@ -655,11 +784,11 @@ export function TvDashboard({ initialBundle }: { initialBundle: DashboardBundle 
         } catch {}
       }
       vidImgLeftRef.current = (item.seconds || 10) * 1000;
-      setVidImgSrc(item.url);
+      setVidImgSrc(getCachedUrl(item.url));
     } else if (videoEl) {
       setVidImgSrc('');
       videoEl.muted = bundleRef.current.playback.videoWithSound ? callBusyRef.current : true;
-      videoEl.src = item.url;
+      videoEl.src = getCachedUrl(item.url);
       videoEl.play().catch(() => {
         videoEl.muted = true;
         videoEl.play().catch(() => {});
@@ -842,7 +971,7 @@ export function TvDashboard({ initialBundle }: { initialBundle: DashboardBundle 
           (p === 'zuhur'
             ? '/assets/audio/azan/AZAN_SOUND_ZUHUR.mp3'
             : '/assets/audio/azan/AZAN_SOUND_ASHAR.mp3');
-        azEl.src = src;
+        azEl.src = getCachedUrl(src);
         azEl.currentTime = 0;
         azEl
           .play()
@@ -867,12 +996,20 @@ export function TvDashboard({ initialBundle }: { initialBundle: DashboardBundle 
   /* ========== 8. POSTER SUB-SLIDE TIMER ========== */
   const currentSlide = enabledSlides[viewIndex];
 
+  const posterSlideId = currentSlide?.type === 'poster' ? currentSlide.id : null;
+  const posterCount =
+    currentSlide?.type === 'poster'
+      ? ((currentSlide.content || {}) as Partial<PosterSlideContent>).slides?.length || 0
+      : 0;
+  const posterEachSec =
+    currentSlide?.type === 'poster'
+      ? ((currentSlide.content || {}) as Partial<PosterSlideContent>).photoEachSec || 0
+      : 0;
+
   useEffect(() => {
-    if (!currentSlide || currentSlide.type !== 'poster') return;
-    const pc = (currentSlide.content || {}) as Partial<PosterSlideContent>;
-    const list = pc.slides || [];
-    if (list.length <= 1) return;
-    const eachSec = pc.photoEachSec || bundle.playback.photoEachSec || 5;
+    if (!posterSlideId || posterCount <= 1) return;
+    const eachSec = posterEachSec || bundle.playback.photoEachSec || 5;
+    const list = { length: posterCount };
 
     const iv = setInterval(() => {
       if (pausedRef.current) return;
@@ -883,7 +1020,7 @@ export function TvDashboard({ initialBundle }: { initialBundle: DashboardBundle 
     }, eachSec * 1000);
 
     return () => clearInterval(iv);
-  }, [currentSlide, bundle.playback.photoEachSec]);
+  }, [posterSlideId, posterCount, posterEachSec, bundle.playback.photoEachSec]);
 
   /* ========== 9. CYCLE & ANIMATION LOOP ========== */
   const availableMonths = useMemo(() => {
@@ -1284,7 +1421,7 @@ export function TvDashboard({ initialBundle }: { initialBundle: DashboardBundle 
       if (!bgm) return;
       if (trackListRef.current.length > 1) {
         trackIdxRef.current = (trackIdxRef.current + 1) % trackListRef.current.length;
-        bgm.src = trackListRef.current[trackIdxRef.current];
+        bgm.src = getCachedUrl(trackListRef.current[trackIdxRef.current]);
       } else {
         try {
           bgm.currentTime = 0;
@@ -1316,7 +1453,7 @@ export function TvDashboard({ initialBundle }: { initialBundle: DashboardBundle 
       if (!callBusyRef.current || !callEl) return;
       callUrlIdxRef.current++;
       if (callUrlIdxRef.current < callUrlsRef.current.length) {
-        callEl.src = callUrlsRef.current[callUrlIdxRef.current];
+        callEl.src = getCachedUrl(callUrlsRef.current[callUrlIdxRef.current]);
         callEl.play().catch(() => finishCall(true));
       } else {
         finishCall(true);
@@ -1513,8 +1650,8 @@ export function TvDashboard({ initialBundle }: { initialBundle: DashboardBundle 
   /* ========== 14. COMPUTED VALUES FOR HEADER, KEPALA & TICKER ========== */
   const realNow = getRealNow();
   const isCurrentMonth = activeMonth === realNow.m;
-  const rowsData = dataBulan[activeMonth] || [];
-  const holidays = holidaysBulan[activeMonth] || [];
+  const rowsData = dataBulan[activeMonth] || EMPTY_ROWS;
+  const holidays = holidaysBulan[activeMonth] || EMPTY_DAYS;
   const totalDays = new Date(bundle.identity.year, activeMonth + 1, 0).getDate();
 
   const kepalaInfo = useMemo(() => {
@@ -1590,6 +1727,13 @@ export function TvDashboard({ initialBundle }: { initialBundle: DashboardBundle 
   }, [tickerText, bundle.playback.tickerRemPerSec]);
 
   /* ========== 15. SHELL CLASSES & CSS VARS ========== */
+  const selectPhoto = useCallback((i: number) => {
+    setPhotoIdx((prev) => {
+      setPrevPhotoIdx(prev);
+      return i;
+    });
+  }, []);
+
   const themeStyle = useMemo(() => buildThemeCssVars(bundle.theme), [bundle.theme]);
   const shellClasses = [
     'tv-shell',
@@ -1599,6 +1743,7 @@ export function TvDashboard({ initialBundle }: { initialBundle: DashboardBundle 
     bundle.theme.neonBorderEnabled ? 'neon-on' : '',
     bundle.theme.neonShowCornerRing ? 'neon-ring' : '',
     bundle.theme.neonShowGlow ? 'neon-glow' : '',
+    currentSlide?.type === 'video' ? 'video-on' : '',
     `tr-${bundle.theme.slideTransition || 'slide-up'}`,
   ]
     .filter(Boolean)
@@ -1615,6 +1760,12 @@ export function TvDashboard({ initialBundle }: { initialBundle: DashboardBundle 
       )}
 
       <div className={`vol-toast ${toastOn ? 'on' : ''}`}>{toastMsg}</div>
+
+      {cacheStats.loading && cacheStats.total > 0 && (
+        <div className="tv-preload" aria-hidden>
+          ⬇ Menyimpan aset ke RAM {cacheStats.done}/{cacheStats.total} · {Math.round(cacheStats.bytes / 1048576)} MB
+        </div>
+      )}
 
       <audio ref={bgmRef} preload="auto" />
       <audio ref={azanAudioRef} preload="auto" />
@@ -1791,10 +1942,7 @@ export function TvDashboard({ initialBundle }: { initialBundle: DashboardBundle 
                   slide={slide}
                   photoIdx={photoIdx}
                   prevPhotoIdx={prevPhotoIdx}
-                  onSelectPhoto={(i) => {
-                    setPrevPhotoIdx(photoIdx);
-                    setPhotoIdx(i);
-                  }}
+                  onSelectPhoto={selectPhoto}
                   defaultPhotoSec={bundle.playback.photoEachSec}
                 />
               )}

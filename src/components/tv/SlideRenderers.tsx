@@ -1,6 +1,6 @@
 'use client';
 
-import type { CSSProperties, RefObject } from 'react';
+import { memo, type CSSProperties, type RefObject } from 'react';
 import type {
   AgendaSlideContent,
   AzanScheduleEntry,
@@ -19,7 +19,7 @@ import type {
 import { BULAN_NAMA, BULAN_SINGKAT, HARI } from '@/lib/fallback-matrix';
 import { NeonFrameSvg } from './NeonFrameSvg';
 
-export function OverlayItemsLayer({ items }: { items?: CanvasOverlayItem[] }) {
+function OverlayItemsLayerImpl({ items }: { items?: CanvasOverlayItem[] }) {
   if (!items || items.length === 0) return null;
   return (
     <div className="tv-overlay-layer">
@@ -90,7 +90,7 @@ interface MatrixSlideProps {
   rowsRef: RefObject<HTMLDivElement | null>;
 }
 
-export function MatrixSlideView({
+function MatrixSlideViewImpl({
   slide,
   year,
   activeMonth,
@@ -217,7 +217,7 @@ interface AgendaSlideProps {
   theme: DashboardTheme;
 }
 
-export function AgendaSlideView({
+function AgendaSlideViewImpl({
   slide,
   year,
   activeMonth,
@@ -348,7 +348,7 @@ export function AgendaSlideView({
 }
 
 /* ==================== SLIDE 3: PROFIL ==================== */
-export function ProfilSlideView({ slide }: { slide: SlideConfig }) {
+function ProfilSlideViewImpl({ slide }: { slide: SlideConfig }) {
   const c = (slide.content || {}) as Partial<ProfilSlideContent>;
   const metrics = c.metrics || [];
   const kecamatan = c.kecamatan || [];
@@ -416,7 +416,7 @@ export function ProfilSlideView({ slide }: { slide: SlideConfig }) {
 }
 
 /* ==================== SLIDE 4: INFOGRAFIS ==================== */
-export function InfografisSlideView({
+function InfografisSlideViewImpl({
   slide,
   theme,
 }: {
@@ -497,7 +497,7 @@ interface PosterSlideProps {
   defaultPhotoSec: number;
 }
 
-export function PosterSlideView({
+function PosterSlideViewImpl({
   slide,
   photoIdx,
   prevPhotoIdx,
@@ -604,7 +604,7 @@ interface VideoSlideProps {
   missingMessage: string | null;
 }
 
-export function VideoSlideView({
+function VideoSlideViewImpl({
   slide,
   videoRef,
   activeItemIndex,
@@ -684,7 +684,7 @@ const PRAYER_NAMES: Array<['subuh' | 'zuhur' | 'ashar' | 'maghrib' | 'isya', str
   ['isya', 'Isya'],
 ];
 
-export function AzanSlideView({
+function AzanSlideViewImpl({
   slide,
   theme,
   snapshot,
@@ -809,7 +809,7 @@ export function AzanSlideView({
 }
 
 /* ==================== SLIDE CUSTOM TAMBAHAN ==================== */
-export function CustomSlideView({ slide }: { slide: SlideConfig }) {
+function CustomSlideViewImpl({ slide }: { slide: SlideConfig }) {
   const c = (slide.content || {}) as Partial<CustomSlideContent>;
   const layout = c.layout || 'hero-image';
   const cards = c.cards || [];
@@ -889,7 +889,7 @@ export function CustomSlideView({ slide }: { slide: SlideConfig }) {
           </div>
           <div className="custom-hero-media">
             {c.mediaUrl ? (
-              /\.(mp4|webm|ogg|mov)(\?|$)/i.test(c.mediaUrl) ? (
+              c.mediaIsVideo || /\.(mp4|webm|ogg|mov)(\?|$)/i.test(c.mediaUrl) ? (
                 <video src={c.mediaUrl} autoPlay loop muted playsInline style={{ objectFit: c.mediaFit || 'contain' }} />
               ) : (
                 <img src={c.mediaUrl} alt={c.heading || slide.title} style={{ objectFit: c.mediaFit || 'contain' }} />
@@ -978,3 +978,14 @@ export function CustomSlideView({ slide }: { slide: SlideConfig }) {
     </div>
   );
 }
+
+/* Dibungkus memo agar slide tidak digambar ulang tiap detik (jam / countdown) saat video diputar. */
+export const OverlayItemsLayer = memo(OverlayItemsLayerImpl);
+export const MatrixSlideView = memo(MatrixSlideViewImpl);
+export const AgendaSlideView = memo(AgendaSlideViewImpl);
+export const ProfilSlideView = memo(ProfilSlideViewImpl);
+export const InfografisSlideView = memo(InfografisSlideViewImpl);
+export const PosterSlideView = memo(PosterSlideViewImpl);
+export const VideoSlideView = memo(VideoSlideViewImpl);
+export const AzanSlideView = memo(AzanSlideViewImpl);
+export const CustomSlideView = memo(CustomSlideViewImpl);

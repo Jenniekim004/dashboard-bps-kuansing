@@ -312,6 +312,8 @@ export interface CustomSlideContent {
   highlight: string;
   body: string;
   mediaUrl: string;
+  /** Diisi otomatis oleh cache RAM bila mediaUrl berupa video (URL blob: tidak punya ekstensi). */
+  mediaIsVideo?: boolean;
   mediaFit: 'contain' | 'cover';
   ctaText: string;
   ctaUrl: string;

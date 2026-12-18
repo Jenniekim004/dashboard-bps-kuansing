@@ -90,10 +90,23 @@ export async function GET(
     const stream = new ReadableStream<Uint8Array>({
       async start(controller) {
         try {
-          for (let i = 0; i < manifest.totalChunks; i++) {
-            const snap = await db.collection('media_chunks').doc(`${id}_${i}`).get();
-            const buf = toBuffer(snap.data()?.data);
-            if (buf.length > 0) controller.enqueue(new Uint8Array(buf));
+          // Baca 4 chunk sekaligus (paralel) dan baca batch berikutnya selagi batch sekarang dikirim.
+          const BATCH = 4;
+          const readBatch = async (from: number) => {
+            const refs = [];
+            for (let i = from; i < Math.min(manifest.totalChunks, from + BATCH); i++) {
+              refs.push(db.collection('media_chunks').doc(`${id}_${i}`));
+            }
+            return refs.length ? db.getAll(...refs) : [];
+          };
+          let pending = readBatch(0);
+          for (let from = 0; from < manifest.totalChunks; from += BATCH) {
+            const snaps = await pending;
+            pending = readBatch(from + BATCH);
+            for (const snap of snaps) {
+              const buf = toBuffer(snap.data()?.data);
+              if (buf.length > 0) controller.enqueue(new Uint8Array(buf));
+            }
           }
           controller.close();
         } catch (err) {

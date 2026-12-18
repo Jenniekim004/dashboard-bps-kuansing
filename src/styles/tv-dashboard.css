@@ -1906,3 +1906,39 @@ body.tv-body {
   .tv-shell .p-counter { display: none; }
   .tv-shell .tv-footer { position: sticky; bottom: 0; }
 }
+
+/* ===== PERFORMA VIDEO (Smart TV) ===== */
+/* Video diberi layer GPU sendiri agar dekode & komposit tidak ikut terganggu animasi lain */
+.tv-shell .video-stage {
+  contain: layout paint;
+  isolation: isolate;
+}
+.tv-shell .video-stage video,
+.tv-shell .video-stage .vid-photo {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  will-change: transform;
+}
+/* Saat slide video tampil, hentikan dekorasi yang tidak perlu supaya video mulus */
+.tv-shell.video-on .bg-blobs { display: none; }
+.tv-shell.video-on .tv-header *,
+.tv-shell.video-on .kp *,
+.tv-shell.video-on .tv-header::before,
+.tv-shell.video-on .tv-header::after {
+  animation-play-state: paused !important;
+}
+/* Indikator kecil saat aset sedang disimpan ke RAM */
+.tv-shell .tv-preload {
+  position: fixed;
+  right: 0.8rem;
+  bottom: 2.9rem;
+  z-index: 60;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.62);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  pointer-events: none;
+  opacity: 0.85;
+}
