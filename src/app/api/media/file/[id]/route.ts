@@ -37,6 +37,9 @@ export async function GET(
       'Content-Type': mimeType,
       'Accept-Ranges': 'bytes',
       'Cache-Control': 'public, max-age=31536000, s-maxage=31536000, immutable',
+      'CDN-Cache-Control': 'public, max-age=31536000, immutable',
+      'Vercel-CDN-Cache-Control': 'public, max-age=31536000, immutable',
+      'Netlify-CDN-Cache-Control': 'public, max-age=31536000, immutable',
     };
 
     // HTTP Range Support (wajib untuk streaming & seek <video> / <audio>, sekaligus aman < 4.5MB Vercel!)

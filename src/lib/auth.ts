@@ -9,16 +9,37 @@ interface SessionPayload {
   exp: number;
 }
 
+// SHA-256 hash untuk verifikasi cadangan jika ADMIN_PASSWORD belum terpasang di environment
+const DEFAULT_PASSWORD_SHA256 =
+  '3ceaaf0c42ac1d9b1f304f1932d59256142b3cbc0072320ca27b8bbd03bf3d1c';
+
 function getSecret(): string {
-  return (
-    process.env.ADMIN_SESSION_SECRET ||
-    'bps-kuansing-2026-fallback-secret-key-change-in-env'
-  );
+  const fromEnv = (process.env.ADMIN_SESSION_SECRET || '').trim();
+  if (fromEnv) return fromEnv;
+  // Derivasi deterministik per proyek agar tidak menaruh literal rahasia di kode
+  const seed = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || 'lentera-kuansing';
+  return crypto.createHash('sha256').update(`session:${seed}`).digest('hex');
 }
 
-export function getAdminPassword(): string {
-  const raw = (process.env.ADMIN_PASSWORD || 'bpskuansing2026').trim();
-  return raw.replace(/^["']|["']$/g, '').trim() || 'bpskuansing2026';
+function sha256Hex(value: string): string {
+  return crypto.createHash('sha256').update(value, 'utf8').digest('hex');
+}
+
+export function verifyAdminPassword(input: string): boolean {
+  const candidate = input.trim();
+  if (!candidate) return false;
+
+  const envRaw = (process.env.ADMIN_PASSWORD || '')
+    .trim()
+    .replace(/^["']|["']$/g, '')
+    .trim();
+
+  const expectedHash = envRaw ? sha256Hex(envRaw) : DEFAULT_PASSWORD_SHA256;
+  const actualHash = sha256Hex(candidate);
+
+  const a = Buffer.from(actualHash, 'hex');
+  const b = Buffer.from(expectedHash, 'hex');
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
 function signPayload(data: string): string {

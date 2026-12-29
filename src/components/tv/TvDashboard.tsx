@@ -366,11 +366,11 @@ export function TvDashboard({ initialBundle }: { initialBundle: DashboardBundle 
   }, []);
 
   useEffect(() => {
-    const timer = setInterval(refreshBundle, 45000);
     const cleanups: Array<() => void> = [];
 
-    // Firebase Firestore Realtime (onSnapshot)
+    // Firebase Firestore Realtime (onSnapshot) — hemat bandwidth server karena tidak perlu polling 45 detik
     const fbDb = getFirebaseClientDb();
+    let snapDebounce: ReturnType<typeof setTimeout> | null = null;
     if (fbDb) {
       let skipFirst = 4;
       const onSnap = () => {
@@ -378,7 +378,10 @@ export function TvDashboard({ initialBundle }: { initialBundle: DashboardBundle 
           skipFirst--;
           return;
         }
-        refreshBundle();
+        if (snapDebounce) clearTimeout(snapDebounce);
+        snapDebounce = setTimeout(() => {
+          refreshBundle();
+        }, 500);
       };
       try {
         cleanups.push(onSnapshot(doc(fbDb, 'dashboard_settings', 'main'), onSnap, () => {}));
@@ -388,8 +391,13 @@ export function TvDashboard({ initialBundle }: { initialBundle: DashboardBundle 
       } catch {}
     }
 
+    // Jika Firebase Realtime aktif, fallback polling cukup 15 menit sekali (hemat >95% Fast Origin Transfer!)
+    const pollMs = fbDb ? 15 * 60 * 1000 : 60 * 1000;
+    const timer = setInterval(refreshBundle, pollMs);
+
     return () => {
       clearInterval(timer);
+      if (snapDebounce) clearTimeout(snapDebounce);
       cleanups.forEach((fn) => fn());
     };
   }, [refreshBundle]);

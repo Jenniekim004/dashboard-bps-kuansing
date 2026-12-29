@@ -44,8 +44,6 @@ export function AdminDashboard({
   const [refreshing, setRefreshing] = useState(false);
 
   // Login state
-  const [loginMode, setLoginMode] = useState<'password' | 'firebase'>('password');
-  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
@@ -69,7 +67,7 @@ export function AdminDashboard({
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mode: loginMode, email, password }),
+        body: JSON.stringify({ mode: 'password', password }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Login gagal');
@@ -121,44 +119,10 @@ export function AdminDashboard({
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 text-xs font-bold">
-            <button
-              type="button"
-              onClick={() => setLoginMode('password')}
-              className={`rounded-lg py-2 transition cursor-pointer ${
-                loginMode === 'password' ? 'bg-white text-orange-700 shadow-sm' : 'text-slate-500'
-              }`}
-            >
-              Password Admin
-            </button>
-            <button
-              type="button"
-              onClick={() => setLoginMode('firebase')}
-              className={`rounded-lg py-2 transition cursor-pointer ${
-                loginMode === 'firebase' ? 'bg-white text-orange-700 shadow-sm' : 'text-slate-500'
-              }`}
-            >
-              Akun Firebase Auth
-            </button>
-          </div>
-
           <form onSubmit={handleLogin} className="space-y-4">
-            {loginMode === 'firebase' && (
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Email Admin</label>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@bpskuansing.go.id"
-                  className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-orange-500 focus:outline-none"
-                />
-              </div>
-            )}
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700">
-                {loginMode === 'firebase' ? 'Password Firebase' : 'Password Admin'}
+                Password Admin
               </label>
               <div className="relative">
                 <input
@@ -196,8 +160,7 @@ export function AdminDashboard({
             </button>
           </form>
 
-          <div className="flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-500">
-            <span>Password bawaan: <code>bpskuansing2026</code></span>
+          <div className="flex items-center justify-end border-t border-slate-100 pt-4 text-xs text-slate-500">
             <a href="/" className="font-bold text-orange-600 hover:underline">
               ← Kembali ke TV
             </a>

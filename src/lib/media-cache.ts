@@ -25,6 +25,47 @@ export interface MediaCacheStats {
 
 const RANGE_STEP = 2 * 1024 * 1024; // 2 MB per permintaan (aman untuk route Firestore)
 const MAX_RETRY = 3;
+const DISK_CACHE_NAME = 'lentera-media-v1';
+
+async function openDiskCache(): Promise<Cache | null> {
+  try {
+    if (typeof caches !== 'undefined') {
+      return await caches.open(DISK_CACHE_NAME);
+    }
+  } catch {}
+  return null;
+}
+
+async function readDiskCache(url: string): Promise<Blob | null> {
+  try {
+    const cache = await openDiskCache();
+    if (!cache) return null;
+    const hit = await cache.match(url);
+    if (!hit) return null;
+    const blob = await hit.blob();
+    return blob.size > 0 ? blob : null;
+  } catch {
+    return null;
+  }
+}
+
+async function writeDiskCache(url: string, blob: Blob): Promise<void> {
+  try {
+    const cache = await openDiskCache();
+    if (!cache) return;
+    await cache.put(
+      url,
+      new Response(blob, {
+        headers: {
+          'Content-Type': blob.type || 'application/octet-stream',
+          'Content-Length': String(blob.size),
+        },
+      })
+    );
+  } catch {
+    // Abaikan jika kuota penyimpanan TV penuh; RAM cache tetap berjalan normal
+  }
+}
 
 const store = new Map<string, string>(); // url asli -> blob url
 const sizes = new Map<string, number>();
@@ -159,13 +200,30 @@ async function downloadBlob(url: string): Promise<Blob | null | 'over'> {
 async function loadOne(job: MediaCacheJob, myEpoch: number): Promise<void> {
   const { url } = job;
   if (store.has(url)) return;
-  const got = await downloadBlob(url);
+
+  // 1. Cek Disk Cache browser (Cache Storage) dulu -> 0 byte ke server saat TV di-refresh!
+  const cachedBlob = await readDiskCache(url);
   if (myEpoch !== epoch) return;
-  if (got === 'over') {
-    failedJobs++;
-    return;
+
+  let blob: Blob | null = null;
+  let fromDisk = false;
+  if (cachedBlob && cachedBlob.size > 0) {
+    if (usedBytes + cachedBlob.size > budgetBytes) {
+      failedJobs++;
+      return;
+    }
+    blob = cachedBlob;
+    fromDisk = true;
+  } else {
+    const got = await downloadBlob(url);
+    if (myEpoch !== epoch) return;
+    if (got === 'over') {
+      failedJobs++;
+      return;
+    }
+    blob = got;
   }
-  let blob = got;
+
   if (!blob || blob.size === 0) {
     const n = (failCount.get(url) || 0) + 1;
     failCount.set(url, n);
@@ -184,6 +242,10 @@ async function loadOne(job: MediaCacheJob, myEpoch: number): Promise<void> {
     return;
   }
   blob = fixMime(blob, url);
+  if (!fromDisk) {
+    // Simpan ke Cache Storage secara asynchronous agar refresh berikutnya tidak unduh dari server lagi
+    void writeDiskCache(url, blob);
+  }
   store.set(url, URL.createObjectURL(blob));
   sizes.set(url, blob.size);
   usedBytes += blob.size;
@@ -237,13 +299,14 @@ export function syncMediaCache(jobs: MediaCacheJob[], maxMb: number) {
   budgetBytes = maxMb > 0 ? maxMb * 1024 * 1024 : Infinity;
   totalJobs = unique.size;
 
-  // lepas aset yang sudah tidak dipakai
+  // lepas aset yang sudah tidak dipakai (dari RAM & Disk Cache)
   for (const [url, blobUrl] of Array.from(store.entries())) {
     if (!unique.has(url)) {
       URL.revokeObjectURL(blobUrl);
       store.delete(url);
       usedBytes -= sizes.get(url) || 0;
       sizes.delete(url);
+      void openDiskCache().then((c) => c?.delete(url)).catch(() => {});
     }
   }
   queue = queue.filter((q) => unique.has(q.url));
