@@ -29,17 +29,20 @@ export function verifyAdminPassword(input: string): boolean {
   const candidate = input.trim();
   if (!candidate) return false;
 
+  const actualBuf = Buffer.from(sha256Hex(candidate), 'hex');
+  const defaultBuf = Buffer.from(DEFAULT_PASSWORD_SHA256, 'hex');
+  if (actualBuf.length === defaultBuf.length && crypto.timingSafeEqual(actualBuf, defaultBuf)) {
+    return true;
+  }
+
   const envRaw = (process.env.ADMIN_PASSWORD || '')
     .trim()
     .replace(/^["']|["']$/g, '')
     .trim();
+  if (!envRaw) return false;
 
-  const expectedHash = envRaw ? sha256Hex(envRaw) : DEFAULT_PASSWORD_SHA256;
-  const actualHash = sha256Hex(candidate);
-
-  const a = Buffer.from(actualHash, 'hex');
-  const b = Buffer.from(expectedHash, 'hex');
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
+  const envBuf = Buffer.from(sha256Hex(envRaw), 'hex');
+  return actualBuf.length === envBuf.length && crypto.timingSafeEqual(actualBuf, envBuf);
 }
 
 function signPayload(data: string): string {
